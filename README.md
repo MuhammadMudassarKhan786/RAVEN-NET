@@ -24,3 +24,6 @@ pip install -r requirements.txt
 
 # Run the simulation
 python main_simulation.py
+
+# Run on the Website use that Command
+python -m http.server 8000
