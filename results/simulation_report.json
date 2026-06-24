@@ -1,0 +1,166 @@
+{
+  "configuration": {
+    "num_drones": 8,
+    "simulation_steps": 200,
+    "area_size": 1000,
+    "communication_range": 300,
+    "interference_threshold": 0.5,
+    "jamming_threshold": 0.8,
+    "heartbeat_interval": 1.0,
+    "heartbeat_timeout": 5.0,
+    "channels": [
+      2.4,
+      2.42,
+      2.44,
+      2.46,
+      2.48
+    ],
+    "power_levels": [
+      10,
+      15,
+      20,
+      25,
+      30
+    ],
+    "mobility": {
+      "type": "random_waypoint",
+      "speed": [
+        5,
+        20
+      ],
+      "pause_time": 5
+    }
+  },
+  "summary": {
+    "packet_loss": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "median": 0.0,
+      "count": 100,
+      "latest": 0.0
+    },
+    "throughput": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "median": 0.0,
+      "count": 100,
+      "latest": 0.0
+    },
+    "latency": {
+      "mean": 5.861178403522008,
+      "std": 0.4875340923704674,
+      "min": 4.935703702390305,
+      "max": 7.244689005316365,
+      "median": 5.802693813101088,
+      "count": 100,
+      "latest": 4.935703702390305
+    },
+    "signal_quality": {
+      "mean": 0.9816675459772813,
+      "std": 0.009514411695246307,
+      "min": 0.9516216470366545,
+      "max": 1.0,
+      "median": 0.9820690585767308,
+      "count": 100,
+      "latest": 0.9773163971992374
+    },
+    "interference_level": {
+      "mean": 0.018332454022718644,
+      "std": 0.009514411695246307,
+      "min": 0.0,
+      "max": 0.048378352963345465,
+      "median": 0.017930941423269203,
+      "count": 100,
+      "latest": 0.022683602800762655
+    },
+    "connectivity": {
+      "mean": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0,
+      "median": 1.0,
+      "count": 100,
+      "latest": 1.0
+    },
+    "recovery_time": {
+      "mean": 0,
+      "std": 0,
+      "min": 0,
+      "max": 0,
+      "median": 0,
+      "count": 0,
+      "latest": 0
+    },
+    "node_count": {
+      "mean": 8.0,
+      "std": 0.0,
+      "min": 8.0,
+      "max": 8.0,
+      "median": 8.0,
+      "count": 100,
+      "latest": 8.0
+    },
+    "active_nodes": {
+      "mean": 8.0,
+      "std": 0.0,
+      "min": 8.0,
+      "max": 8.0,
+      "median": 8.0,
+      "count": 100,
+      "latest": 8.0
+    },
+    "route_changes": {
+      "mean": 0,
+      "std": 0,
+      "min": 0,
+      "max": 0,
+      "median": 0,
+      "count": 0,
+      "latest": 0
+    },
+    "packets_sent": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "median": 0.0,
+      "count": 100,
+      "latest": 0.0
+    },
+    "packets_received": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "median": 0.0,
+      "count": 100,
+      "latest": 0.0
+    },
+    "packets_dropped": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "median": 0.0,
+      "count": 100,
+      "latest": 0.0
+    }
+  },
+  "events": [
+    {
+      "time": 50,
+      "type": "jamming_started"
+    },
+    {
+      "time": 80,
+      "type": "jamming_ended"
+    }
+  ],
+  "simulation_time": 200,
+  "num_drones": 8,
+  "alerts": []
+}

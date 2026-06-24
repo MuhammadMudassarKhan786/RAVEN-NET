@@ -1,0 +1,10 @@
+[
+  {
+    "time": 50,
+    "type": "jamming_started"
+  },
+  {
+    "time": 80,
+    "type": "jamming_ended"
+  }
+]

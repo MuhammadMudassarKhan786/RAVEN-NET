@@ -1,0 +1,17 @@
+{
+    "num_drones": 8,
+    "simulation_steps": 200,
+    "area_size": 1000,
+    "communication_range": 300,
+    "interference_threshold": 0.5,
+    "jamming_threshold": 0.8,
+    "heartbeat_interval": 1.0,
+    "heartbeat_timeout": 5.0,
+    "channels": [2.4, 2.42, 2.44, 2.46, 2.48],
+    "power_levels": [10, 15, 20, 25, 30],
+    "mobility": {
+        "type": "random_waypoint",
+        "speed": [5, 20],
+        "pause_time": 5
+    }
+}

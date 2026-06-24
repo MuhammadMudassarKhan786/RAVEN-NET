@@ -1,0 +1,16 @@
+{
+    "background_noise": -90,
+    "interference_sources": [
+        {"position": [200, 300], "power": 0.6, "frequency": 2.4},
+        {"position": [700, 600], "power": 0.4, "frequency": 2.45}
+    ],
+    "jamming": {
+        "enabled": true,
+        "start_time": 50,
+        "duration": 30,
+        "power": 0.9,
+        "frequency": 2.4
+    },
+    "path_loss_exponent": 3.5,
+    "fading_type": "rayleigh"
+}

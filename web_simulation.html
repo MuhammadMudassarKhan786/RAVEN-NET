@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚁 RAVEN-NET - Complete Research Simulation</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        #app {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* ===== CANVAS ===== */
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            background: #0d0d24;
+            overflow: hidden;
+        }
+        
+        #simCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: pointer;
+        }
+        
+        /* ===== GLOW EFFECTS ===== */
+        .glow-ring {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+        
+        /* ===== CONTROLS PANEL ===== */
+        #controls {
+            width: 400px;
+            min-width: 400px;
+            background: linear-gradient(180deg, #12122a 0%, #0a0a1a 100%);
+            border-left: 2px solid #2a2a5a;
+            padding: 16px 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+        }
+        
+        #controls::-webkit-scrollbar { width: 4px; }
+        #controls::-webkit-scrollbar-track { background: #1a1a3a; }
+        #controls::-webkit-scrollbar-thumb { background: #4a4a8a; border-radius: 4px; }
+        
+        /* ===== HEADER ===== */
+        .panel-header {
+            background: linear-gradient(135deg, #0a0a2a, #1a1a4a);
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 1px solid #2a2a5a;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .panel-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0,212,255,0.05) 0%, transparent 70%);
+            animation: rotateGlow 20s linear infinite;
+        }
+        
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .panel-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #00d4ff;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 20px rgba(0,212,255,0.3);
+        }
+        
+        .panel-title span {
+            font-size: 11px;
+            color: #8888bb;
+            font-weight: 400;
+            display: block;
+            margin-top: 2px;
+            text-shadow: none;
+        }
+        
+        .panel-subtitle {
+            text-align: center;
+            font-size: 10px;
+            color: #555577;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+        
+        /* ===== STATUS BAR ===== */
+        .status-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+            gap: 4px;
+            background: rgba(26,26,58,0.8);
+            border-radius: 10px;
+            padding: 8px 10px;
+            border: 1px solid #2a2a5a;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: #aaaadd;
+        }
+        
+        .status-item .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+            animation: pulseDot 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .dot.green { background: #00ff88; box-shadow: 0 0 10px rgba(0,255,136,0.4); }
+        .dot.red { background: #ff4466; box-shadow: 0 0 10px rgba(255,68,102,0.4); }
+        .dot.yellow { background: #ffcc00; box-shadow: 0 0 10px rgba(255,204,0,0.4); }
+        .dot.blue { background: #4488ff; box-shadow: 0 0 10px rgba(68,136,255,0.4); }
+        .dot.purple { background: #aa66ff; box-shadow: 0 0 10px rgba(170,102,255,0.4); }
+        .dot.orange { background: #ff8800; box-shadow: 0 0 10px rgba(255,136,0,0.4); }
+        .dot.cyan { background: #00ddff; box-shadow: 0 0 10px rgba(0,221,255,0.4); }
+        .dot.pink { background: #ff66aa; box-shadow: 0 0 10px rgba(255,102,170,0.4); }
+        
+        .status-value { font-weight: 600; color: #ddddf8; margin-left: 2px; }
+        
+        /* ===== RESEARCH CONTRIBUTIONS ===== */
+        .research-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+            gap: 4px;
+            background: rgba(26,26,58,0.6);
+            border-radius: 10px;
+            padding: 6px 8px;
+            border: 1px solid #1a1a3a;
+        }
+        
+        .research-item {
+            font-size: 8px;
+            text-align: center;
+            padding: 4px 2px;
+            border-radius: 6px;
+            background: rgba(14,14,34,0.6);
+            color: #555577;
+            border: 1px solid transparent;
+            transition: all 0.4s ease;
+            cursor: default;
+            position: relative;
+        }
+        
+        .research-item.active {
+            border-color: #00d4ff;
+            color: #00d4ff;
+            background: rgba(0, 212, 255, 0.08);
+            box-shadow: 0 0 20px rgba(0,212,255,0.05);
+        }
+        
+        .research-item .icon { font-size: 16px; display: block; margin-bottom: 1px; }
+        .research-item .name { font-size: 7px; display: block; font-weight: 600; }
+        .research-item .status-dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            margin-top: 2px;
+        }
+        .research-item .status-dot.on { background: #00ff88; box-shadow: 0 0 8px rgba(0,255,136,0.5); }
+        .research-item .status-dot.off { background: #555577; }
+        
+        /* ===== SPEED CONTROL ===== */
+        .speed-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26,26,58,0.6);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #1a1a3a;
+        }
+        
+        .speed-row label { font-size: 10px; color: #7777aa; min-width: 40px; }
+        .speed-row input {
+            flex: 1;
+            accent-color: #00d4ff;
+            height: 4px;
+            border-radius: 2px;
+            background: #2a2a5a;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .speed-row input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #00d4ff, #0088aa);
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0,212,255,0.3);
+        }
+        .speed-row span { font-size: 16px; font-weight: 700; color: #00d4ff; min-width: 40px; text-align: right; }
+        
+        /* ===== BUTTONS ===== */
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 5px;
+        }
+        
+        .btn {
+            padding: 7px 4px;
+            border: none;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #fff;
+            background: #2a2a5a;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .btn:hover::after { opacity: 1; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+        .btn:active { transform: scale(0.95); }
+        
+        .btn-primary { background: linear-gradient(135deg, #2a5a8a, #1a3a6a); }
+        .btn-primary:hover { background: linear-gradient(135deg, #3a7aaa, #2a5a8a); }
+        
+        .btn-danger { background: linear-gradient(135deg, #8a2a3a, #6a1a2a); }
+        .btn-danger:hover { background: linear-gradient(135deg, #aa3a4a, #8a2a3a); }
+        
+        .btn-success { background: linear-gradient(135deg, #1a6a3a, #0a4a2a); }
+        .btn-success:hover { background: linear-gradient(135deg, #2a8a4a, #1a6a3a); }
+        
+        .btn-warning { background: linear-gradient(135deg, #8a7a1a, #6a5a0a); }
+        .btn-warning:hover { background: linear-gradient(135deg, #aa9a2a, #8a7a1a); }
+        
+        .btn-purple { background: linear-gradient(135deg, #5a2a8a, #3a1a6a); }
+        .btn-purple:hover { background: linear-gradient(135deg, #7a3aaa, #5a2a8a); }
+        
+        .btn-cyan { background: linear-gradient(135deg, #1a6a8a, #0a4a6a); }
+        .btn-cyan:hover { background: linear-gradient(135deg, #2a8aaa, #1a6a8a); }
+        
+        .btn-pink { background: linear-gradient(135deg, #6a2a5a, #4a1a3a); }
+        .btn-pink:hover { background: linear-gradient(135deg, #8a3a7a, #6a2a5a); }
+        
+        .btn-gold { background: linear-gradient(135deg, #6a5a1a, #4a3a0a); }
+        .btn-gold:hover { background: linear-gradient(135deg, #8a7a2a, #6a5a1a); }
+        
+        .btn-teal { background: linear-gradient(135deg, #1a6a5a, #0a4a3a); }
+        .btn-teal:hover { background: linear-gradient(135deg, #2a8a7a, #1a6a5a); }
+        
+        .btn-active { outline: 2px solid #00ff88; outline-offset: 2px; }
+        
+        /* ===== MODULE TOGGLES ===== */
+        .module-toggles {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+            gap: 3px;
+        }
+        
+        .module-btn {
+            padding: 4px 4px;
+            border: 1px solid #2a2a5a;
+            border-radius: 6px;
+            background: rgba(14,14,34,0.6);
+            color: #555577;
+            font-size: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .module-btn.on {
+            border-color: #00d4ff;
+            color: #00d4ff;
+            background: rgba(0, 212, 255, 0.08);
+            box-shadow: 0 0 15px rgba(0,212,255,0.05);
+        }
+        
+        .module-btn:hover { background: rgba(255,255,255,0.05); }
+        .module-btn .icon { font-size: 12px; display: block; }
+        .module-btn .name { font-size: 7px; }
+        
+        /* ===== METRICS ===== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+            gap: 3px;
+            background: rgba(26,26,58,0.6);
+            border-radius: 8px;
+            padding: 6px 8px;
+            border: 1px solid #1a1a3a;
+        }
+        
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 9px;
+        }
+        
+        .metric-item .label { color: #7777aa; font-size: 7px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .metric-item .value { font-weight: 700; font-size: 13px; }
+        .metric-item .value.good { color: #00ff88; text-shadow: 0 0 20px rgba(0,255,136,0.2); }
+        .metric-item .value.warn { color: #ffcc00; text-shadow: 0 0 20px rgba(255,204,0,0.2); }
+        .metric-item .value.bad { color: #ff4466; text-shadow: 0 0 20px rgba(255,68,102,0.2); }
+        .metric-item .value.cyan { color: #00ddff; text-shadow: 0 0 20px rgba(0,221,255,0.2); }
+        .metric-item .value.purple { color: #aa66ff; text-shadow: 0 0 20px rgba(170,102,255,0.2); }
+        .metric-item .value.orange { color: #ff8800; text-shadow: 0 0 20px rgba(255,136,0,0.2); }
+        .metric-item .value.pink { color: #ff66aa; text-shadow: 0 0 20px rgba(255,102,170,0.2); }
+        
+        /* ===== EVENT LOG ===== */
+        .event-log {
+            flex: 1;
+            min-height: 70px;
+            background: rgba(14,14,34,0.8);
+            border-radius: 8px;
+            padding: 6px 10px;
+            overflow-y: auto;
+            font-size: 10px;
+            border: 1px solid #1a1a3a;
+            max-height: 110px;
+        }
+        
+        .event-log::-webkit-scrollbar { width: 3px; }
+        .event-log::-webkit-scrollbar-track { background: #0e0e22; }
+        .event-log::-webkit-scrollbar-thumb { background: #3a3a6a; border-radius: 3px; }
+        
+        .event-entry {
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(26,26,58,0.5);
+            color: #8888bb;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .event-entry .time { color: #555577; font-size: 8px; min-width: 45px; }
+        .event-entry .badge {
+            font-size: 7px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            background: #2a2a5a;
+            color: #8888bb;
+            min-width: 30px;
+            text-align: center;
+        }
+        .event-entry .badge.info { background: rgba(68,136,255,0.2); color: #4488ff; }
+        .event-entry .badge.warn { background: rgba(255,204,0,0.2); color: #ffcc00; }
+        .event-entry .badge.error { background: rgba(255,68,102,0.2); color: #ff4466; }
+        .event-entry .badge.success { background: rgba(0,255,136,0.2); color: #00ff88; }
+        .event-entry .badge.chi { background: rgba(170,102,255,0.2); color: #aa66ff; }
+        .event-entry .badge.ste { background: rgba(0,221,255,0.2); color: #00ddff; }
+        .event-entry .badge.pjs { background: rgba(255,136,0,0.2); color: #ff8800; }
+        .event-entry .badge.rif { background: rgba(255,215,0,0.2); color: #ffd700; }
+        
+        .event-entry .text { flex: 1; }
+        .event-entry .text.info { color: #88ccff; }
+        .event-entry .text.warn { color: #ffcc44; }
+        .event-entry .text.error { color: #ff4466; }
+        .event-entry .text.success { color: #44ff88; }
+        .event-entry .text.chi { color: #dd88ff; }
+        .event-entry .text.ste { color: #88ddff; }
+        .event-entry .text.pjs { color: #ffaa44; }
+        .event-entry .text.rif { color: #ffdd44; }
+        
+        /* ===== TOOLTIP ===== */
+        .tooltip {
+            position: fixed;
+            background: rgba(0,0,0,0.92);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 11px;
+            border: 1px solid #3a3a6a;
+            pointer-events: none;
+            display: none;
+            z-index: 100;
+            max-width: 240px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+        
+        .tooltip .name { color: #00d4ff; font-weight: 700; }
+        .tooltip .row { display: flex; justify-content: space-between; gap: 20px; padding: 2px 0; }
+        .tooltip .label { color: #7777aa; }
+        .tooltip .value { color: #ddddf8; font-weight: 600; }
+        .tooltip .value.good { color: #00ff88; }
+        .tooltip .value.warn { color: #ffcc00; }
+        .tooltip .value.bad { color: #ff4466; }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1100px) {
+            #controls { width: 340px; min-width: 340px; padding: 12px; }
+            .research-grid { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
+            .metrics-grid { grid-template-columns: 1fr 1fr 1fr; }
+            .module-toggles { grid-template-columns: 1fr 1fr 1fr; }
+            .status-bar { grid-template-columns: 1fr 1fr 1fr; }
+            .btn-grid { grid-template-columns: 1fr 1fr 1fr; }
+        }
+        
+        @media (max-width: 800px) {
+            #controls { width: 280px; min-width: 280px; padding: 10px; }
+            .research-grid { grid-template-columns: 1fr 1fr 1fr; }
+            .metrics-grid { grid-template-columns: 1fr 1fr 1fr; }
+            .module-toggles { grid-template-columns: 1fr 1fr 1fr; }
+            .status-bar { grid-template-columns: 1fr 1fr; }
+            .btn-grid { grid-template-columns: 1fr 1fr; }
+        }
+        
+        @media (max-width: 700px) {
+            #app { flex-direction: column; }
+            #controls { width: 100%; min-width: unset; max-height: 50vh; border-left: none; border-top: 2px solid #2a2a5a; }
+            #canvas-container { height: 50vh; }
+            .research-grid { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
+            .metrics-grid { grid-template-columns: 1fr 1fr 1fr; }
+            .module-toggles { grid-template-columns: 1fr 1fr 1fr; }
+            .status-bar { grid-template-columns: 1fr 1fr 1fr; }
+            .btn-grid { grid-template-columns: 1fr 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Canvas -->
+    <div id="canvas-container">
+        <canvas id="simCanvas"></canvas>
+        <div id="tooltip" class="tooltip"></div>
+    </div>
+    
+    <!-- Controls Panel -->
+    <div id="controls">
+        <!-- Header -->
+        <div class="panel-header">
+            <div class="panel-title">
+                🚁 RAVEN-NET
+                <span>10 Research Contributions • Complete System</span>
+            </div>
+            <div class="panel-subtitle">⚡ Adaptive Anti-Jamming Wireless Mesh Framework</div>
+        </div>
+        
+        <!-- Status -->
+        <div class="status-bar">
+            <div class="status-item"><span class="dot green" id="statusDot"></span><span id="statusText">Running</span></div>
+            <div class="status-item">⏱ <span class="status-value" id="stepCount">0</span></div>
+            <div class="status-item">🚁 <span class="status-value" id="droneCount">8</span></div>
+            <div class="status-item">⚡ <span class="status-value" id="speedDisplay">1.0x</span></div>
+            <div class="status-item">🔄 <span class="status-value" id="topologyDisplay">MESH</span></div>
+            <div class="status-item">📡 <span class="status-value" id="relayDisplay">-</span></div>
+        </div>
+        
+        <!-- Research Contributions -->
+        <div class="research-grid">
+            <div class="research-item active" id="r-cisa"><span class="icon">📡</span><span class="name">CISA</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-chi"><span class="icon">🧠</span><span class="name">CHI</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-ste"><span class="icon">🛡</span><span class="name">STE</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-pjs"><span class="icon">🔮</span><span class="name">PJS</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-sme"><span class="icon">💾</span><span class="name">SME</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-dmm"><span class="icon">🔄</span><span class="name">DMM</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-apq"><span class="icon">📊</span><span class="name">APQ</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-maide"><span class="icon">🤖</span><span class="name">MAIDE</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-ars"><span class="icon">📡</span><span class="name">ARS</span><span class="status-dot on"></span></div>
+            <div class="research-item active" id="r-rif"><span class="icon">🌐</span><span class="name">RIF</span><span class="status-dot on"></span></div>
+        </div>
+        
+        <!-- Speed -->
+        <div class="speed-row">
+            <label>⚡ Speed</label>
+            <input type="range" id="speedSlider" min="0" max="300" value="100">
+            <span id="speedLabel">1.0x</span>
+        </div>
+        
+        <!-- Buttons -->
+        <div class="btn-grid">
+            <button class="btn btn-primary" id="btnPause">⏸ Pause</button>
+            <button class="btn btn-danger" id="btnJam">🔥 Jam</button>
+            <button class="btn btn-success" id="btnAdd">➕ Add</button>
+            <button class="btn btn-warning" id="btnReset">🔄 Reset</button>
+            <button class="btn btn-purple" id="btnSelect">🎯 Select</button>
+            <button class="btn btn-cyan" id="btnSpeedCycle">⚡ Speed</button>
+            <button class="btn btn-pink" id="btnRelay">📡 Relay</button>
+            <button class="btn btn-gold" id="btnTopology">🔄 Topo</button>
+            <button class="btn btn-teal" id="btnCISA">📡 CISA</button>
+            <button class="btn btn-primary" id="btnRIF">🌐 RIF</button>
+        </div>
+        
+        <!-- Module Toggles -->
+        <div class="module-toggles">
+            <button class="module-btn on" data-module="cisa"><span class="icon">📡</span><span class="name">CISA</span></button>
+            <button class="module-btn on" data-module="chi"><span class="icon">🧠</span><span class="name">CHI</span></button>
+            <button class="module-btn on" data-module="ste"><span class="icon">🛡</span><span class="name">STE</span></button>
+            <button class="module-btn on" data-module="pjs"><span class="icon">🔮</span><span class="name">PJS</span></button>
+            <button class="module-btn on" data-module="dmm"><span class="icon">🔄</span><span class="name">DMM</span></button>
+            <button class="module-btn on" data-module="rif"><span class="icon">🌐</span><span class="name">RIF</span></button>
+        </div>
+        
+        <!-- Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-item"><span class="label">CHI</span><span class="value good" id="metricCHI">92%</span></div>
+            <div class="metric-item"><span class="label">Trust</span><span class="value good" id="metricTrust">95%</span></div>
+            <div class="metric-item"><span class="label">Jam Prob</span><span class="value good" id="metricJam">5%</span></div>
+            <div class="metric-item"><span class="label">Signal</span><span class="value good" id="metricSignal">94%</span></div>
+            <div class="metric-item"><span class="label">Connect</span><span class="value good" id="metricConnect">100%</span></div>
+            <div class="metric-item"><span class="label">CISA</span><span class="value cyan" id="metricCISA">0</span></div>
+        </div>
+        
+        <!-- Event Log -->
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:9px; color:#7777aa;">📋 Event Log</span>
+            <span style="font-size:8px; color:#555577;" id="eventCount">0 events</span>
+        </div>
+        <div class="event-log" id="eventLog">
+            <div class="event-entry"><span class="time">[00:00]</span><span class="badge info">INFO</span><span class="text info">🚁 RAVEN-NET Research System Initialized</span></div>
+            <div class="event-entry"><span class="time">[00:00]</span><span class="badge success">OK</span><span class="text success">🧠 10 Research Modules Loaded</span></div>
+            <div class="event-entry"><span class="time">[00:00]</span><span class="badge rif">RIF</span><span class="text rif">🌐 RAVEN Intelligence Fabric Active</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+//  RAVEN-NET COMPLETE RESEARCH SIMULATION
+//  10 Contributions + All Previous Features
+// ============================================================
+
+// --- Research Contributions ---
+const RESEARCH = {
+    CISA: { name: 'CISA', icon: '📡', active: true, desc: 'Cooperative Interference Sharing' },
+    CHI: { name: 'CHI', icon: '🧠', active: true, desc: 'Communication Health Index' },
+    STE: { name: 'STE', icon: '🛡', active: true, desc: 'Swarm Trust Engine' },
+    PJS: { name: 'PJS', icon: '🔮', active: true, desc: 'Predictive Jam Shield' },
+    SME: { name: 'SME', icon: '💾', active: true, desc: 'Swarm Memory Engine' },
+    DMM: { name: 'DMM', icon: '🔄', active: true, desc: 'Dynamic Mesh Morphing' },
+    APQ: { name: 'APQ', icon: '📊', active: true, desc: 'Adaptive Priority Queue' },
+    MAIDE: { name: 'MAIDE', icon: '🤖', active: true, desc: 'Multi-Agent AI Decision Engine' },
+    ARS: { name: 'ARS', icon: '📡', active: true, desc: 'Autonomous Relay Selection' },
+    RIF: { name: 'RIF', icon: '🌐', active: true, desc: 'RAVEN Intelligence Fabric' }
+};
+
+// --- State ---
+const state = {
+    drones: [],
+    numDrones: 8,
+    step: 0,
+    paused: false,
+    speed: 1.0,
+    jamming: false,
+    selectedDrone: 0,
+    relayDrone: null,
+    topology: 'MESH',
+    modules: { cisa: true, chi: true, ste: true, pjs: true, dmm: true, rif: true },
+    metrics: { chi: 0.92, trust: 0.95, jamProb: 0.05, signal: 0.94, connectivity: 1.0, cisa: 0 },
+    events: [],
+    interference: [],
+    running: true,
+    chiHistory: [],
+    trustHistory: [],
+    jamHistory: [],
+    neighborHistory: [],
+    topologyHistory: []
+};
+
+// --- DOM Refs ---
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('tooltip');
+
+// --- Canvas Sizing ---
+function resizeCanvas() {
+    const container = document.getElementById('canvas-container');
+    canvas.width = container.clientWidth;
+    canvas.height = container.clientHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// --- Drone Class ---
+class Drone {
+    constructor(id, x, y) {
+        this.id = id;
+        this.x = x;
+        this.y = x;
+        this.y = y;
+        this.state = 'active';
+        this.signal = 0.85 + Math.random() * 0.15;
+        this.neighbors = [];
+        this.targetX = x;
+        this.targetY = y;
+        this.speed = 0.5 + Math.random() * 0.5;
+        this.radius = 12;
+        this.signalHistory = [];
+        this.chi = 0.85 + Math.random() * 0.15;
+        this.trust = 90 + Math.random() * 10;
+        this.jamProb = 0.0;
+        this.relayScore = 0.0;
+        this.packetsSent = 0;
+        this.packetsReceived = 0;
+        this.packetsDropped = 0;
+        this.battery = 80 + Math.random() * 20;
+        this.channel = 2.4;
+        this.power = 20;
+        this.routingTable = {};
+        this.angle = Math.random() * 2 * Math.PI;
+    }
+    
+    update() {
+        const dx = this.targetX - this.x;
+        const dy = this.targetY - this.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist > 2) {
+            this.x += (dx / dist) * this.speed;
+            this.y += (dy / dist) * this.speed;
+        } else {
+            const margin = 50;
+            this.targetX = margin + Math.random() * (800 - margin * 2);
+            this.targetY = margin + Math.random() * (800 - margin * 2);
+        }
+        
+        // Signal update with interference
+        this.signal = Math.max(0.1, Math.min(1, this.signal + (Math.random() - 0.5) * 0.015));
+        
+        // Apply jamming
+        if (state.jamming) {
+            this.signal *= (0.4 + Math.random() * 0.3);
+            this.jamProb = Math.min(1, this.jamProb + 0.02);
+        } else {
+            this.jamProb = Math.max(0, this.jamProb - 0.005);
+        }
+        
+        // CHI calculation (Communication Health Index)
+        if (state.modules.chi) {
+            this.chi = this.signal * 0.5 + (1 - this.jamProb) * 0.3 + 0.2 * (this.trust / 100);
+            this.chi = Math.max(0.1, Math.min(1, this.chi));
+        }
+        
+        // Trust update (STE)
+        if (state.modules.ste) {
+            this.trust = Math.max(20, Math.min(100, this.trust + (this.signal - 0.5) * 2));
+        }
+        
+        // Relay score (ARS)
+        this.relayScore = this.chi * 0.5 + (this.neighbors.length / 8) * 0.3 + 0.2;
+        
+        // State based on signal
+        if (this.signal > 0.6) this.state = 'active';
+        else if (this.signal > 0.3) this.state = 'degraded';
+        else this.state = 'fallback';
+        
+        // Update history
+        this.signalHistory.push(this.signal);
+        if (this.signalHistory.length > 100) this.signalHistory.shift();
+        
+        // Packet simulation
+        if (Math.random() < 0.1) this.packetsSent++;
+        if (Math.random() < 0.05) this.packetsReceived++;
+        if (Math.random() < 0.02 * (1 - this.signal)) this.packetsDropped++;
+        
+        // Battery drain
+        this.battery = Math.max(10, this.battery - 0.01);
+    }
+    
+    getColor() {
+        if (this.id === state.selectedDrone) return '#ffdd00';
+        if (this.id === state.relayDrone && state.modules.ars) return '#00ddff';
+        switch(this.state) {
+            case 'active': return '#4488ff';
+            case 'degraded': return '#ff8800';
+            case 'fallback': return '#aa44ff';
+            case 'lost': return '#ff2244';
+            default: return '#4488ff';
+        }
+    }
+    
+    getSignalColor() {
+        if (this.signal > 0.6) return '#00ff88';
+        if (this.signal > 0.3) return '#ffcc00';
+        return '#ff4466';
+    }
+    
+    getCHIColor() {
+        if (this.chi > 0.7) return '#00ff88';
+        if (this.chi > 0.4) return '#ffcc00';
+        return '#ff4466';
+    }
+}
+
+// --- Initialize Drones ---
+function initDrones() {
+    state.drones = [];
+    const cx = 400, cy = 400;
+    for (let i = 0; i < state.numDrones; i++) {
+        const angle = (i / state.numDrones) * Math.PI * 2;
+        const r = 120 + Math.random() * 80;
+        const drone = new Drone(
+            i,
+            cx + r * Math.cos(angle) + (Math.random()-0.5)*30,
+            cy + r * Math.sin(angle) + (Math.random()-0.5)*30
+        );
+        state.drones.push(drone);
+    }
+    updateNeighbors();
+    selectRelay();
+    updateTopology();
+}
+
+function updateNeighbors() {
+    const range = 250;
+    for (const d of state.drones) {
+        d.neighbors = [];
+        for (const other of state.drones) {
+            if (other.id === d.id) continue;
+            const dx = d.x - other.x;
+            const dy = d.y - other.y;
+            if (dx*dx + dy*dy < range*range) {
+                d.neighbors.push(other);
+            }
+        }
+    }
+    state.neighborHistory.push(state.drones.reduce((sum, d) => sum + d.neighbors.length, 0) / state.drones.length);
+    if (state.neighborHistory.length > 100) state.neighborHistory.shift();
+}
+
+function selectRelay() {
+    if (!state.modules.ars) { state.relayDrone = null; return; }
+    let best = null, bestScore = -1;
+    for (const d of state.drones) {
+        if (d.relayScore > bestScore) {
+            bestScore = d.relayScore;
+            best = d.id;
+        }
+    }
+    state.relayDrone = best;
+}
+
+function updateTopology() {
+    if (!state.modules.dmm) { state.topology = 'STATIC'; return; }
+    const avgDist = state.drones.reduce((sum, d, i, arr) => {
+        if (i === 0) return 0;
+        const prev = arr[i-1];
+        return sum + Math.sqrt((d.x-prev.x)**2 + (d.y-prev.y)**2);
+    }, 0) / Math.max(1, state.drones.length);
+    
+    if (state.jamming) state.topology = 'HYBRID';
+    else if (avgDist > 300) state.topology = 'CHAIN';
+    else if (state.drones.length > 10) state.topology = 'CLUSTER';
+    else state.topology = 'MESH';
+}
+
+// --- Interference ---
+state.interference = [
+    { x: 200, y: 250, power: 0.6, radius: 80 },
+    { x: 600, y: 550, power: 0.4, radius: 60 }
+];
+
+// --- Helpers ---
+function worldToScreen(wx, wy) {
+    const pad = 30;
+    const w = canvas.width - pad * 2;
+    const h = canvas.height - pad * 2;
+    return {
+        x: pad + (wx / 800) * w,
+        y: pad + (wy / 800) * h
+    };
+}
+
+function addEvent(text, type = 'info', badge = 'INFO') {
+    const time = new Date();
+    const ts = time.toTimeString().slice(0, 8);
+    state.events.unshift({ time: ts, text, type, badge });
+    if (state.events.length > 30) state.events.pop();
+    renderEvents();
+}
+
+function getBadgeClass(type) {
+    const classes = {
+        'info': 'info',
+        'warn': 'warn',
+        'error': 'error',
+        'success': 'success',
+        'chi': 'chi',
+        'ste': 'ste',
+        'pjs': 'pjs',
+        'rif': 'rif'
+    };
+    return classes[type] || 'info';
+}
+
+// --- Simulation Step ---
+function step() {
+    if (state.paused) return;
+    
+    for (let s = 0; s < Math.ceil(state.speed); s++) {
+        state.step++;
+        
+        // Update drones
+        for (const drone of state.drones) drone.update();
+        updateNeighbors();
+        selectRelay();
+        updateTopology();
+        
+        // CISA Protocol - Cooperative Interference Sharing
+        if (state.modules.cisa) {
+            // Detect drones with high interference
+            const highInterference = state.drones.filter(d => d.jamProb > 0.5);
+            if (highInterference.length > 0 && Math.random() < 0.01) {
+                // Share interference data
+                for (const d of highInterference) {
+                    for (const other of state.drones) {
+                        if (other.id !== d.id) {
+                            other.jamProb = Math.min(1, other.jamProb + d.jamProb * 0.1);
+                        }
+                    }
+                }
+                state.metrics.cisa += highInterference.length;
+                addEvent(`📡 CISA: ${highInterference.length} drones sharing interference data`, 'info', 'CISA');
+            }
+        }
+        
+        // Predictive Jam Shield (PJS)
+        if (state.modules.pjs) {
+            const avgJam = state.drones.reduce((sum, d) => sum + d.jamProb, 0) / state.drones.length;
+            if (avgJam > 0.6) {
+                addEvent(`🔮 PJS: Jamming predicted! (${Math.round(avgJam*100)}%)`, 'warn', 'PJS');
+            }
+        }
+        
+        // Metrics
+        let avgSignal = 0, avgChi = 0, avgTrust = 0, avgJam = 0, activeCount = 0;
+        for (const d of state.drones) {
+            avgSignal += d.signal;
+            avgChi += d.chi;
+            avgTrust += d.trust;
+            avgJam += d.jamProb;
+            if (d.state === 'active') activeCount++;
+        }
+        const n = state.drones.length || 1;
+        avgSignal /= n;
+        avgChi /= n;
+        avgTrust /= n;
+        avgJam /= n;
+        
+        state.metrics.signal = avgSignal;
+        state.metrics.chi = avgChi;
+        state.metrics.trust = avgTrust;
+        state.metrics.jamProb = avgJam;
+        state.metrics.connectivity = activeCount / n;
+        
+        // Store history
+        state.chiHistory.push(avgChi);
+        state.trustHistory.push(avgTrust);
+        state.jamHistory.push(avgJam);
+        if (state.chiHistory.length > 100) state.chiHistory.shift();
+        if (state.trustHistory.length > 100) state.trustHistory.shift();
+        if (state.jamHistory.length > 100) state.jamHistory.shift();
+    }
+    
+    updateMetrics();
+}
+
+// --- Drawing ---
+function draw() {
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    
+    // Background gradient
+    const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/1.5);
+    grad.addColorStop(0, 'rgba(20,20,50,0.3)');
+    grad.addColorStop(1, 'rgba(10,10,20,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    
+    // Grid
+    ctx.strokeStyle = 'rgba(60,60,100,0.12)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 800; i += 100) {
+        const p = worldToScreen(i, 0);
+        ctx.beginPath();
+        ctx.moveTo(p.x, 30);
+        ctx.lineTo(p.x, h - 30);
+        ctx.stroke();
+        const p2 = worldToScreen(0, i);
+        ctx.beginPath();
+        ctx.moveTo(30, p2.y);
+        ctx.lineTo(w - 30, p2.y);
+        ctx.stroke();
+    }
+    
+    // Interference sources
+    for (const src of state.interference) {
+        const p = worldToScreen(src.x, src.y);
+        const r = src.radius * (canvas.width / 800);
+        for (let i = 0; i < 4; i++) {
+            const rr = r * (1 + i * 0.4);
+            const alpha = 0.1 - i * 0.02;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 165, 0, ${alpha})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+        ctx.font = '10px sans-serif';
+        ctx.fillStyle = 'rgba(255,165,0,0.3)';
+        ctx.fillText('📡 Interference', p.x - 35, p.y + r + 18);
+    }
+    
+    // Jamming overlay
+    if (state.jamming) {
+        const pulse = 0.06 + 0.04 * Math.sin(Date.now() / 300);
+        ctx.fillStyle = `rgba(255,0,0,${pulse})`;
+        ctx.fillRect(30, 30, w - 60, h - 60);
+        
+        // Jamming text
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillStyle = `rgba(255,50,50,${0.4 + 0.2 * Math.sin(Date.now() / 300)})`;
+        ctx.fillText('🔥 JAMMING ACTIVE', 50, 65);
+    }
+    
+    // Topology info
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = 'rgba(0,212,255,0.25)';
+    ctx.fillText(`Topology: ${state.topology}`, 50, 90);
+    if (state.relayDrone !== null && state.modules.ars) {
+        ctx.fillStyle = 'rgba(0,221,255,0.25)';
+        ctx.fillText(`Relay: Drone ${state.relayDrone}`, 50, 108);
+    }
+    
+    // Links between drones
+    for (const drone of state.drones) {
+        for (const neighbor of drone.neighbors) {
+            if (neighbor.id > drone.id) {
+                const p1 = worldToScreen(drone.x, drone.y);
+                const p2 = worldToScreen(neighbor.x, neighbor.y);
+                const quality = (drone.signal + neighbor.signal) / 2;
+                const color = quality > 0.6 ? 'rgba(0,255,136,0.25)' : 
+                             quality > 0.3 ? 'rgba(255,204,0,0.25)' : 'rgba(255,68,102,0.25)';
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+    }
+    
+    // Draw drones
+    for (const drone of state.drones) {
+        const p = worldToScreen(drone.x, drone.y);
+        const r = drone.radius * (canvas.width / 800);
+        
+        // CHI ring
+        if (state.modules.chi) {
+            const chiR = r * (1.2 + drone.chi * 0.8);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, chiR, 0, Math.PI * 2);
+            const chiColor = drone.chi > 0.7 ? 'rgba(0,255,136,0.12)' : 
+                            drone.chi > 0.4 ? 'rgba(255,204,0,0.12)' : 'rgba(255,68,102,0.12)';
+            ctx.fillStyle = chiColor;
+            ctx.fill();
+        }
+        
+        // Selected glow
+        if (drone.id === state.selectedDrone) {
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.5);
+            grad.addColorStop(0, 'rgba(255,220,0,0.12)');
+            grad.addColorStop(1, 'rgba(255,220,0,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 3.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Relay glow
+        if (drone.id === state.relayDrone && state.modules.ars) {
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3);
+            grad.addColorStop(0, 'rgba(0,221,255,0.1)');
+            grad.addColorStop(1, 'rgba(0,221,255,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Relay label
+            ctx.font = '7px sans-serif';
+            ctx.fillStyle = 'rgba(0,221,255,0.4)';
+            ctx.textAlign = 'center';
+            ctx.fillText('RELAY', p.x, p.y + r + 30);
+        }
+        
+        // Drone body
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = drone.getColor();
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        
+        // Signal ring
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r * 1.4, 0, Math.PI * 2);
+        ctx.strokeStyle = drone.getSignalColor();
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        // ID
+        ctx.fillStyle = '#fff';
+        ctx.font = `${Math.max(9, 11 * canvas.width / 800)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(drone.id, p.x, p.y - r - 10);
+        
+        // CHI score
+        if (state.modules.chi) {
+            ctx.fillStyle = drone.getCHIColor();
+            ctx.font = '7px sans-serif';
+            ctx.fillText(`${Math.round(drone.chi*100)}%`, p.x, p.y + r + 16);
+        }
+        
+        // Trust indicator (STE)
+        if (state.modules.ste) {
+            const tColor = drone.trust > 70 ? '#00ff88' : drone.trust > 40 ? '#ffcc00' : '#ff4466';
+            ctx.fillStyle = tColor;
+            ctx.shadowColor = tColor;
+            ctx.shadowBlur = 5;
+            ctx.fillRect(p.x + r + 4, p.y - r - 4, 4, 4);
+            ctx.shadowBlur = 0;
+        }
+        
+        // AI indicator (MAIDE)
+        if (state.modules.maide && drone.signal > 0.5) {
+            ctx.fillStyle = '#ff66aa';
+            ctx.shadowColor = '#ff66aa';
+            ctx.shadowBlur = 5;
+            ctx.beginPath();
+            ctx.arc(p.x + r + 8, p.y + r - 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    }
+    
+    // Border
+    ctx.strokeStyle = 'rgba(100,100,180,0.1)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(30, 30, w - 60, h - 60);
+}
+
+// --- Render Events ---
+function renderEvents() {
+    const el = document.getElementById('eventLog');
+    el.innerHTML = state.events.slice(0, 15).map(e => 
+        `<div class="event-entry">
+            <span class="time">[${e.time}]</span>
+            <span class="badge ${getBadgeClass(e.type)}">${e.badge || 'INFO'}</span>
+            <span class="text ${e.type}">${e.text}</span>
+        </div>`
+    ).join('');
+    document.getElementById('eventCount').textContent = state.events.length + ' events';
+}
+
+// --- Update Metrics UI ---
+function updateMetrics() {
+    const m = state.metrics;
+    const setVal = (id, val, unit = '') => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = Math.round(val) + unit;
+    };
+    const setClass = (id, cls) => {
+        const el = document.getElementById(id);
+        if (el) el.className = 'value ' + cls;
+    };
+    
+    setVal('metricCHI', m.chi * 100, '%');
+    setClass('metricCHI', m.chi > 0.7 ? 'good' : m.chi > 0.4 ? 'warn' : 'bad');
+    
+    setVal('metricTrust', m.trust, '%');
+    setClass('metricTrust', m.trust > 70 ? 'good' : m.trust > 40 ? 'warn' : 'bad');
+    
+    setVal('metricJam', m.jamProb * 100, '%');
+    setClass('metricJam', m.jamProb < 0.3 ? 'good' : m.jamProb < 0.6 ? 'warn' : 'bad');
+    
+    setVal('metricSignal', m.signal * 100, '%');
+    setClass('metricSignal', m.signal > 0.6 ? 'good' : m.signal > 0.3 ? 'warn' : 'bad');
+    
+    setVal('metricConnect', m.connectivity * 100, '%');
+    setClass('metricConnect', m.connectivity > 0.7 ? 'good' : m.connectivity > 0.4 ? 'warn' : 'bad');
+    
+    document.getElementById('metricCISA').textContent = m.cisa;
+    document.getElementById('stepCount').textContent = state.step;
+    document.getElementById('droneCount').textContent = state.drones.length;
+    document.getElementById('topologyDisplay').textContent = state.topology;
+    document.getElementById('relayDisplay').textContent = state.relayDrone !== null ? state.relayDrone : '-';
+}
+
+// --- Update Status ---
+function updateStatus() {
+    const dot = document.getElementById('statusDot');
+    const text = document.getElementById('statusText');
+    if (state.paused) { dot.className = 'dot yellow'; text.textContent = 'Paused'; }
+    else if (state.jamming) { dot.className = 'dot red'; text.textContent = 'Jamming!'; }
+    else { dot.className = 'dot green'; text.textContent = 'Running'; }
+}
+
+// --- Game Loop ---
+function gameLoop() {
+    if (!state.running) return;
+    step();
+    draw();
+    updateStatus();
+    requestAnimationFrame(gameLoop);
+}
+
+// --- UI Event Handlers ---
+document.getElementById('btnPause').addEventListener('click', function() {
+    state.paused = !state.paused;
+    this.textContent = state.paused ? '▶️ Resume' : '⏸ Pause';
+    addEvent(state.paused ? '⏸ Paused' : '▶️ Resumed', 'info', 'CTRL');
+});
+
+document.getElementById('btnJam').addEventListener('click', function() {
+    state.jamming = !state.jamming;
+    this.textContent = state.jamming ? '🔥 Stop' : '🔥 Jam';
+    this.classList.toggle('btn-danger');
+    this.classList.toggle('btn-warning');
+    addEvent(state.jamming ? '🔥 Jamming ACTIVATED!' : '✅ Jamming Deactivated', state.jamming ? 'error' : 'success', state.jamming ? 'JAM' : 'OK');
+});
+
+document.getElementById('btnAdd').addEventListener('click', function() {
+    const id = state.drones.length;
+    const drone = new Drone(id, 100 + Math.random() * 600, 100 + Math.random() * 600);
+    state.drones.push(drone);
+    addEvent(`➕ Added Drone ${id}`, 'success', 'ADD');
+});
+
+document.getElementById('btnReset').addEventListener('click', function() {
+    state.drones = [];
+    state.step = 0;
+    state.metrics.cisa = 0;
+    state.jamming = false;
+    state.chiHistory = [];
+    state.trustHistory = [];
+    state.jamHistory = [];
+    state.neighborHistory = [];
+    state.topologyHistory = [];
+    document.getElementById('btnJam').textContent = '🔥 Jam';
+    document.getElementById('btnJam').classList.remove('btn-warning');
+    document.getElementById('btnJam').classList.add('btn-danger');
+    initDrones();
+    addEvent('🔄 Simulation Reset', 'info', 'RESET');
+});
+
+document.getElementById('btnSelect').addEventListener('click', function() {
+    const ids = state.drones.map(d => d.id);
+    if (ids.length === 0) return;
+    const idx = ids.indexOf(state.selectedDrone);
+    state.selectedDrone = ids[(idx + 1) % ids.length];
+    addEvent(`🎯 Selected Drone ${state.selectedDrone}`, 'info', 'SEL');
+});
+
+document.getElementById('btnRelay').addEventListener('click', function() {
+    state.modules.ars = !state.modules.ars;
+    if (!state.modules.ars) state.relayDrone = null;
+    this.classList.toggle('btn-pink');
+    this.classList.toggle('btn-teal');
+    addEvent(`📡 ARS: ${state.modules.ars ? 'ON' : 'OFF'}`, 'info', 'ARS');
+});
+
+document.getElementById('btnTopology').addEventListener('click', function() {
+    state.modules.dmm = !state.modules.dmm;
+    this.classList.toggle('btn-gold');
+    this.classList.toggle('btn-cyan');
+    addEvent(`🔄 DMM: ${state.modules.dmm ? 'ON' : 'OFF'}`, 'info', 'DMM');
+});
+
+document.getElementById('btnCISA').addEventListener('click', function() {
+    state.modules.cisa = !state.modules.cisa;
+    this.classList.toggle('btn-teal');
+    this.classList.toggle('btn-primary');
+    addEvent(`📡 CISA: ${state.modules.cisa ? 'ON' : 'OFF'}`, 'info', 'CISA');
+});
+
+document.getElementById('btnRIF').addEventListener('click', function() {
+    state.modules.rif = !state.modules.rif;
+    this.classList.toggle('btn-primary');
+    this.classList.toggle('btn-gold');
+    addEvent(`🌐 RIF: ${state.modules.rif ? 'ON' : 'OFF'}`, 'info', 'RIF');
+});
+
+// Speed
+document.getElementById('speedSlider').addEventListener('input', function() {
+    state.speed = this.value / 100;
+    document.getElementById('speedLabel').textContent = state.speed.toFixed(1) + 'x';
+    document.getElementById('speedDisplay').textContent = state.speed.toFixed(1) + 'x';
+});
+
+document.getElementById('btnSpeedCycle').addEventListener('click', function() {
+    const speeds = [0.5, 1.0, 1.5, 2.0, 3.0, 5.0];
+    let idx = speeds.indexOf(state.speed);
+    if (idx === -1) idx = 0;
+    state.speed = speeds[(idx + 1) % speeds.length];
+    document.getElementById('speedSlider').value = state.speed * 100;
+    document.getElementById('speedLabel').textContent = state.speed.toFixed(1) + 'x';
+    document.getElementById('speedDisplay').textContent = state.speed.toFixed(1) + 'x';
+    addEvent(`⚡ Speed: ${state.speed}x`, 'info', 'SPD');
+});
+
+// Module toggles
+document.querySelectorAll('.module-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const module = this.dataset.module;
+        state.modules[module] = !state.modules[module];
+        this.classList.toggle('on');
+        const names = { 
+            cisa: 'CISA', chi: 'CHI', ste: 'STE', 
+            pjs: 'PJS', dmm: 'DMM', rif: 'RIF' 
+        };
+        addEvent(`${state.modules[module] ? '✅' : '❌'} ${names[module]} ${state.modules[module] ? 'ON' : 'OFF'}`, 'info', names[module]);
+    });
+});
+
+// Canvas click -> select drone
+canvas.addEventListener('click', function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let closest = null, closestDist = Infinity;
+    for (const drone of state.drones) {
+        const p = worldToScreen(drone.x, drone.y);
+        const dist = Math.sqrt((mx - p.x)**2 + (my - p.y)**2);
+        if (dist < 25 && dist < closestDist) {
+            closest = drone;
+            closestDist = dist;
+        }
+    }
+    if (closest) {
+        state.selectedDrone = closest.id;
+        addEvent(`🎯 Selected Drone ${closest.id}`, 'info', 'SEL');
+    }
+});
+
+// Tooltip
+canvas.addEventListener('mousemove', function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let found = null;
+    for (const drone of state.drones) {
+        const p = worldToScreen(drone.x, drone.y);
+        if (Math.sqrt((mx - p.x)**2 + (my - p.y)**2) < 20) { found = drone; break; }
+    }
+    if (found) {
+        tooltip.style.display = 'block';
+        tooltip.style.left = Math.min(e.clientX + 15, window.innerWidth - 260) + 'px';
+        tooltip.style.top = Math.min(e.clientY - 10, window.innerHeight - 150) + 'px';
+        tooltip.innerHTML = `
+            <div class="name">🚁 Drone ${found.id}</div>
+            <div class="row"><span class="label">State:</span><span class="value">${found.state.toUpperCase()}</span></div>
+            <div class="row"><span class="label">CHI:</span><span class="value ${found.chi > 0.7 ? 'good' : found.chi > 0.4 ? 'warn' : 'bad'}">${Math.round(found.chi*100)}%</span></div>
+            <div class="row"><span class="label">Trust:</span><span class="value ${found.trust > 70 ? 'good' : found.trust > 40 ? 'warn' : 'bad'}">${Math.round(found.trust)}%</span></div>
+            <div class="row"><span class="label">Signal:</span><span class="value ${found.signal > 0.6 ? 'good' : found.signal > 0.3 ? 'warn' : 'bad'}">${Math.round(found.signal*100)}%</span></div>
+            <div class="row"><span class="label">Neighbors:</span><span class="value">${found.neighbors.length}</span></div>
+            <div class="row"><span class="label">Battery:</span><span class="value ${found.battery > 50 ? 'good' : found.battery > 30 ? 'warn' : 'bad'}">${Math.round(found.battery)}%</span></div>
+        `;
+    } else {
+        tooltip.style.display = 'none';
+    }
+});
+canvas.addEventListener('mouseleave', () => tooltip.style.display = 'none');
+
+// --- Keyboard Shortcuts ---
+document.addEventListener('keydown', function(e) {
+    if (e.target.tagName === 'INPUT') return;
+    switch(e.key) {
+        case ' ': e.preventDefault(); document.getElementById('btnPause').click(); break;
+        case 'j': case 'J': document.getElementById('btnJam').click(); break;
+        case 'd': case 'D': document.getElementById('btnAdd').click(); break;
+        case 'r': case 'R': document.getElementById('btnReset').click(); break;
+        case 's': case 'S': document.getElementById('btnSelect').click(); break;
+        case 'ArrowUp':
+            state.speed = Math.min(5, state.speed + 0.5);
+            document.getElementById('speedSlider').value = state.speed * 100;
+            document.getElementById('speedLabel').textContent = state.speed.toFixed(1) + 'x';
+            document.getElementById('speedDisplay').textContent = state.speed.toFixed(1) + 'x';
+            break;
+        case 'ArrowDown':
+            state.speed = Math.max(0.5, state.speed - 0.5);
+            document.getElementById('speedSlider').value = state.speed * 100;
+            document.getElementById('speedLabel').textContent = state.speed.toFixed(1) + 'x';
+            document.getElementById('speedDisplay').textContent = state.speed.toFixed(1) + 'x';
+            break;
+        case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8':
+            const idx = parseInt(e.key) - 1;
+            if (idx < state.drones.length) {
+                state.selectedDrone = idx;
+                addEvent(`🎯 Selected Drone ${idx}`, 'info', 'SEL');
+            }
+            break;
+    }
+});
+
+// --- Initialize ---
+initDrones();
+addEvent('🚁 RAVEN-NET Research System Started', 'info', 'INIT');
+addEvent('🧠 10 Research Modules Loaded', 'success', 'OK');
+addEvent('🌐 RAVEN Intelligence Fabric (RIF) Active', 'info', 'RIF');
+addEvent('🎮 Controls: SPACE=Pause, J=Jam, D=Add, R=Reset', 'info', 'CTRL');
+
+// --- Start ---
+gameLoop();
+window.addEventListener('resize', resizeCanvas);
+
+console.log('🚁 RAVEN-NET Complete Research Simulation Loaded!');
+console.log('📋 10 Research Contributions:');
+console.log('  📡 CISA - Cooperative Interference Sharing');
+console.log('  🧠 CHI - Communication Health Index');
+console.log('  🛡 STE - Swarm Trust Engine');
+console.log('  🔮 PJS - Predictive Jam Shield');
+console.log('  💾 SME - Swarm Memory Engine');
+console.log('  🔄 DMM - Dynamic Mesh Morphing');
+console.log('  📊 APQ - Adaptive Priority Queue');
+console.log('  🤖 MAIDE - Multi-Agent AI Decision Engine');
+console.log('  📡 ARS - Autonomous Relay Selection');
+console.log('  🌐 RIF - RAVEN Intelligence Fabric');
+console.log('\n🎮 Controls: SPACE=Pause, J=Jam, D=Add, R=Reset, ↑/↓=Speed');
+</script>
+</body>
+</html>
