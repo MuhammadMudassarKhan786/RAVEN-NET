@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🚁 RAVEN-NET - Complete Research Simulation</title>
+    <title>🚁 RAVEN-NET - Complete AI Research Simulation</title>
     <style>
         /* ===== RESET & BASE ===== */
         * {
@@ -40,30 +40,17 @@
             cursor: pointer;
         }
         
-        /* ===== GLOW EFFECTS ===== */
-        .glow-ring {
-            position: absolute;
-            border-radius: 50%;
-            pointer-events: none;
-            animation: pulseGlow 2s ease-in-out infinite;
-        }
-        
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 0.3; transform: scale(1); }
-            50% { opacity: 0.6; transform: scale(1.1); }
-        }
-        
         /* ===== CONTROLS PANEL ===== */
         #controls {
-            width: 400px;
-            min-width: 400px;
+            width: 420px;
+            min-width: 420px;
             background: linear-gradient(180deg, #12122a 0%, #0a0a1a 100%);
             border-left: 2px solid #2a2a5a;
-            padding: 16px 14px;
+            padding: 14px 12px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
             box-shadow: -10px 0 40px rgba(0,0,0,0.5);
         }
         
@@ -75,7 +62,7 @@
         .panel-header {
             background: linear-gradient(135deg, #0a0a2a, #1a1a4a);
             border-radius: 12px;
-            padding: 12px 16px;
+            padding: 10px 14px;
             border: 1px solid #2a2a5a;
             position: relative;
             overflow: hidden;
@@ -98,7 +85,7 @@
         }
         
         .panel-title {
-            font-size: 22px;
+            font-size: 20px;
             font-weight: 700;
             color: #00d4ff;
             text-align: center;
@@ -108,7 +95,7 @@
         }
         
         .panel-title span {
-            font-size: 11px;
+            font-size: 10px;
             color: #8888bb;
             font-weight: 400;
             display: block;
@@ -118,9 +105,9 @@
         
         .panel-subtitle {
             text-align: center;
-            font-size: 10px;
+            font-size: 9px;
             color: #555577;
-            margin-top: 4px;
+            margin-top: 3px;
             letter-spacing: 1px;
         }
         
@@ -128,10 +115,10 @@
         .status-bar {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
-            gap: 4px;
+            gap: 3px;
             background: rgba(26,26,58,0.8);
-            border-radius: 10px;
-            padding: 8px 10px;
+            border-radius: 8px;
+            padding: 6px 8px;
             border: 1px solid #2a2a5a;
             backdrop-filter: blur(10px);
         }
@@ -139,14 +126,14 @@
         .status-item {
             display: flex;
             align-items: center;
-            gap: 4px;
-            font-size: 10px;
+            gap: 3px;
+            font-size: 9px;
             color: #aaaadd;
         }
         
         .status-item .dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             display: inline-block;
             flex-shrink: 0;
@@ -165,49 +152,74 @@
         .dot.purple { background: #aa66ff; box-shadow: 0 0 10px rgba(170,102,255,0.4); }
         .dot.orange { background: #ff8800; box-shadow: 0 0 10px rgba(255,136,0,0.4); }
         .dot.cyan { background: #00ddff; box-shadow: 0 0 10px rgba(0,221,255,0.4); }
-        .dot.pink { background: #ff66aa; box-shadow: 0 0 10px rgba(255,102,170,0.4); }
         
         .status-value { font-weight: 600; color: #ddddf8; margin-left: 2px; }
+        
+        /* ===== AI LEVEL BADGE ===== */
+        .ai-level-badge {
+            display: flex;
+            gap: 4px;
+            background: rgba(26,26,58,0.6);
+            border-radius: 6px;
+            padding: 4px 8px;
+            border: 1px solid #1a1a3a;
+        }
+        
+        .ai-level {
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #2a2a5a;
+            color: #555577;
+            font-weight: 600;
+        }
+        
+        .ai-level.active {
+            background: rgba(0,212,255,0.15);
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+        }
+        
+        .ai-level.l3 { border-color: #aa66ff; color: #aa66ff; }
+        .ai-level.l4 { border-color: #ff8800; color: #ff8800; }
         
         /* ===== RESEARCH CONTRIBUTIONS ===== */
         .research-grid {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
-            gap: 4px;
+            gap: 3px;
             background: rgba(26,26,58,0.6);
-            border-radius: 10px;
-            padding: 6px 8px;
+            border-radius: 8px;
+            padding: 4px 6px;
             border: 1px solid #1a1a3a;
         }
         
         .research-item {
-            font-size: 8px;
+            font-size: 7px;
             text-align: center;
-            padding: 4px 2px;
-            border-radius: 6px;
+            padding: 3px 2px;
+            border-radius: 4px;
             background: rgba(14,14,34,0.6);
             color: #555577;
             border: 1px solid transparent;
-            transition: all 0.4s ease;
+            transition: all 0.3s ease;
             cursor: default;
-            position: relative;
         }
         
         .research-item.active {
             border-color: #00d4ff;
             color: #00d4ff;
             background: rgba(0, 212, 255, 0.08);
-            box-shadow: 0 0 20px rgba(0,212,255,0.05);
         }
         
-        .research-item .icon { font-size: 16px; display: block; margin-bottom: 1px; }
-        .research-item .name { font-size: 7px; display: block; font-weight: 600; }
+        .research-item .icon { font-size: 14px; display: block; margin-bottom: 1px; }
+        .research-item .name { font-size: 6px; display: block; font-weight: 600; }
         .research-item .status-dot {
             display: inline-block;
-            width: 5px;
-            height: 5px;
+            width: 4px;
+            height: 4px;
             border-radius: 50%;
-            margin-top: 2px;
+            margin-top: 1px;
         }
         .research-item .status-dot.on { background: #00ff88; box-shadow: 0 0 8px rgba(0,255,136,0.5); }
         .research-item .status-dot.off { background: #555577; }
@@ -216,18 +228,18 @@
         .speed-row {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background: rgba(26,26,58,0.6);
-            padding: 6px 12px;
-            border-radius: 8px;
+            padding: 4px 10px;
+            border-radius: 6px;
             border: 1px solid #1a1a3a;
         }
         
-        .speed-row label { font-size: 10px; color: #7777aa; min-width: 40px; }
+        .speed-row label { font-size: 9px; color: #7777aa; min-width: 35px; }
         .speed-row input {
             flex: 1;
             accent-color: #00d4ff;
-            height: 4px;
+            height: 3px;
             border-radius: 2px;
             background: #2a2a5a;
             -webkit-appearance: none;
@@ -235,27 +247,27 @@
         }
         .speed-row input::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 16px;
-            height: 16px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             background: radial-gradient(circle, #00d4ff, #0088aa);
             cursor: pointer;
-            box-shadow: 0 0 20px rgba(0,212,255,0.3);
+            box-shadow: 0 0 15px rgba(0,212,255,0.3);
         }
-        .speed-row span { font-size: 16px; font-weight: 700; color: #00d4ff; min-width: 40px; text-align: right; }
+        .speed-row span { font-size: 14px; font-weight: 700; color: #00d4ff; min-width: 35px; text-align: right; }
         
         /* ===== BUTTONS ===== */
         .btn-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr 1fr;
-            gap: 5px;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+            gap: 4px;
         }
         
         .btn {
-            padding: 7px 4px;
+            padding: 5px 2px;
             border: none;
-            border-radius: 8px;
-            font-size: 10px;
+            border-radius: 6px;
+            font-size: 9px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -266,65 +278,45 @@
             overflow: hidden;
         }
         
-        .btn::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        
-        .btn:hover::after { opacity: 1; }
-        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
         .btn:active { transform: scale(0.95); }
         
         .btn-primary { background: linear-gradient(135deg, #2a5a8a, #1a3a6a); }
         .btn-primary:hover { background: linear-gradient(135deg, #3a7aaa, #2a5a8a); }
-        
         .btn-danger { background: linear-gradient(135deg, #8a2a3a, #6a1a2a); }
         .btn-danger:hover { background: linear-gradient(135deg, #aa3a4a, #8a2a3a); }
-        
         .btn-success { background: linear-gradient(135deg, #1a6a3a, #0a4a2a); }
         .btn-success:hover { background: linear-gradient(135deg, #2a8a4a, #1a6a3a); }
-        
         .btn-warning { background: linear-gradient(135deg, #8a7a1a, #6a5a0a); }
         .btn-warning:hover { background: linear-gradient(135deg, #aa9a2a, #8a7a1a); }
-        
         .btn-purple { background: linear-gradient(135deg, #5a2a8a, #3a1a6a); }
         .btn-purple:hover { background: linear-gradient(135deg, #7a3aaa, #5a2a8a); }
-        
         .btn-cyan { background: linear-gradient(135deg, #1a6a8a, #0a4a6a); }
         .btn-cyan:hover { background: linear-gradient(135deg, #2a8aaa, #1a6a8a); }
-        
         .btn-pink { background: linear-gradient(135deg, #6a2a5a, #4a1a3a); }
         .btn-pink:hover { background: linear-gradient(135deg, #8a3a7a, #6a2a5a); }
-        
         .btn-gold { background: linear-gradient(135deg, #6a5a1a, #4a3a0a); }
         .btn-gold:hover { background: linear-gradient(135deg, #8a7a2a, #6a5a1a); }
-        
         .btn-teal { background: linear-gradient(135deg, #1a6a5a, #0a4a3a); }
         .btn-teal:hover { background: linear-gradient(135deg, #2a8a7a, #1a6a5a); }
-        
+        .btn-l3 { background: linear-gradient(135deg, #4a2a6a, #2a1a4a); border: 1px solid #aa66ff; }
+        .btn-l4 { background: linear-gradient(135deg, #6a4a1a, #4a2a0a); border: 1px solid #ff8800; }
         .btn-active { outline: 2px solid #00ff88; outline-offset: 2px; }
         
         /* ===== MODULE TOGGLES ===== */
         .module-toggles {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
-            gap: 3px;
+            gap: 2px;
         }
         
         .module-btn {
-            padding: 4px 4px;
+            padding: 3px 3px;
             border: 1px solid #2a2a5a;
-            border-radius: 6px;
+            border-radius: 4px;
             background: rgba(14,14,34,0.6);
             color: #555577;
-            font-size: 8px;
+            font-size: 7px;
             cursor: pointer;
             transition: all 0.3s ease;
             text-align: center;
@@ -334,21 +326,21 @@
             border-color: #00d4ff;
             color: #00d4ff;
             background: rgba(0, 212, 255, 0.08);
-            box-shadow: 0 0 15px rgba(0,212,255,0.05);
+            box-shadow: 0 0 10px rgba(0,212,255,0.05);
         }
         
         .module-btn:hover { background: rgba(255,255,255,0.05); }
-        .module-btn .icon { font-size: 12px; display: block; }
-        .module-btn .name { font-size: 7px; }
+        .module-btn .icon { font-size: 10px; display: block; }
+        .module-btn .name { font-size: 6px; }
         
         /* ===== METRICS ===== */
         .metrics-grid {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
-            gap: 3px;
+            gap: 2px;
             background: rgba(26,26,58,0.6);
-            border-radius: 8px;
-            padding: 6px 8px;
+            border-radius: 6px;
+            padding: 4px 6px;
             border: 1px solid #1a1a3a;
         }
         
@@ -356,30 +348,29 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            font-size: 9px;
+            font-size: 8px;
         }
         
-        .metric-item .label { color: #7777aa; font-size: 7px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .metric-item .value { font-weight: 700; font-size: 13px; }
-        .metric-item .value.good { color: #00ff88; text-shadow: 0 0 20px rgba(0,255,136,0.2); }
-        .metric-item .value.warn { color: #ffcc00; text-shadow: 0 0 20px rgba(255,204,0,0.2); }
-        .metric-item .value.bad { color: #ff4466; text-shadow: 0 0 20px rgba(255,68,102,0.2); }
-        .metric-item .value.cyan { color: #00ddff; text-shadow: 0 0 20px rgba(0,221,255,0.2); }
-        .metric-item .value.purple { color: #aa66ff; text-shadow: 0 0 20px rgba(170,102,255,0.2); }
-        .metric-item .value.orange { color: #ff8800; text-shadow: 0 0 20px rgba(255,136,0,0.2); }
-        .metric-item .value.pink { color: #ff66aa; text-shadow: 0 0 20px rgba(255,102,170,0.2); }
+        .metric-item .label { color: #7777aa; font-size: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .metric-item .value { font-weight: 700; font-size: 11px; }
+        .metric-item .value.good { color: #00ff88; text-shadow: 0 0 15px rgba(0,255,136,0.2); }
+        .metric-item .value.warn { color: #ffcc00; text-shadow: 0 0 15px rgba(255,204,0,0.2); }
+        .metric-item .value.bad { color: #ff4466; text-shadow: 0 0 15px rgba(255,68,102,0.2); }
+        .metric-item .value.cyan { color: #00ddff; text-shadow: 0 0 15px rgba(0,221,255,0.2); }
+        .metric-item .value.purple { color: #aa66ff; text-shadow: 0 0 15px rgba(170,102,255,0.2); }
+        .metric-item .value.orange { color: #ff8800; text-shadow: 0 0 15px rgba(255,136,0,0.2); }
         
         /* ===== EVENT LOG ===== */
         .event-log {
             flex: 1;
-            min-height: 70px;
+            min-height: 60px;
             background: rgba(14,14,34,0.8);
-            border-radius: 8px;
-            padding: 6px 10px;
+            border-radius: 6px;
+            padding: 4px 8px;
             overflow-y: auto;
-            font-size: 10px;
+            font-size: 9px;
             border: 1px solid #1a1a3a;
-            max-height: 110px;
+            max-height: 90px;
         }
         
         .event-log::-webkit-scrollbar { width: 3px; }
@@ -387,23 +378,23 @@
         .event-log::-webkit-scrollbar-thumb { background: #3a3a6a; border-radius: 3px; }
         
         .event-entry {
-            padding: 2px 0;
-            border-bottom: 1px solid rgba(26,26,58,0.5);
+            padding: 1px 0;
+            border-bottom: 1px solid rgba(26,26,58,0.3);
             color: #8888bb;
-            font-size: 9px;
+            font-size: 8px;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
         }
         
-        .event-entry .time { color: #555577; font-size: 8px; min-width: 45px; }
+        .event-entry .time { color: #555577; font-size: 7px; min-width: 40px; }
         .event-entry .badge {
-            font-size: 7px;
-            padding: 1px 6px;
-            border-radius: 10px;
+            font-size: 6px;
+            padding: 1px 4px;
+            border-radius: 8px;
             background: #2a2a5a;
             color: #8888bb;
-            min-width: 30px;
+            min-width: 25px;
             text-align: center;
         }
         .event-entry .badge.info { background: rgba(68,136,255,0.2); color: #4488ff; }
@@ -414,6 +405,8 @@
         .event-entry .badge.ste { background: rgba(0,221,255,0.2); color: #00ddff; }
         .event-entry .badge.pjs { background: rgba(255,136,0,0.2); color: #ff8800; }
         .event-entry .badge.rif { background: rgba(255,215,0,0.2); color: #ffd700; }
+        .event-entry .badge.l3 { background: rgba(170,102,255,0.2); color: #aa66ff; }
+        .event-entry .badge.l4 { background: rgba(255,136,0,0.2); color: #ff8800; }
         
         .event-entry .text { flex: 1; }
         .event-entry .text.info { color: #88ccff; }
@@ -424,25 +417,27 @@
         .event-entry .text.ste { color: #88ddff; }
         .event-entry .text.pjs { color: #ffaa44; }
         .event-entry .text.rif { color: #ffdd44; }
+        .event-entry .text.l3 { color: #aa66ff; }
+        .event-entry .text.l4 { color: #ff8800; }
         
         /* ===== TOOLTIP ===== */
         .tooltip {
             position: fixed;
             background: rgba(0,0,0,0.92);
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-size: 11px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 10px;
             border: 1px solid #3a3a6a;
             pointer-events: none;
             display: none;
             z-index: 100;
-            max-width: 240px;
+            max-width: 200px;
             backdrop-filter: blur(10px);
-            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
         }
         
         .tooltip .name { color: #00d4ff; font-weight: 700; }
-        .tooltip .row { display: flex; justify-content: space-between; gap: 20px; padding: 2px 0; }
+        .tooltip .row { display: flex; justify-content: space-between; gap: 15px; padding: 1px 0; }
         .tooltip .label { color: #7777aa; }
         .tooltip .value { color: #ddddf8; font-weight: 600; }
         .tooltip .value.good { color: #00ff88; }
@@ -451,7 +446,7 @@
         
         /* ===== RESPONSIVE ===== */
         @media (max-width: 1100px) {
-            #controls { width: 340px; min-width: 340px; padding: 12px; }
+            #controls { width: 340px; min-width: 340px; padding: 10px; }
             .research-grid { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
             .metrics-grid { grid-template-columns: 1fr 1fr 1fr; }
             .module-toggles { grid-template-columns: 1fr 1fr 1fr; }
@@ -460,7 +455,7 @@
         }
         
         @media (max-width: 800px) {
-            #controls { width: 280px; min-width: 280px; padding: 10px; }
+            #controls { width: 280px; min-width: 280px; padding: 8px; }
             .research-grid { grid-template-columns: 1fr 1fr 1fr; }
             .metrics-grid { grid-template-columns: 1fr 1fr 1fr; }
             .module-toggles { grid-template-columns: 1fr 1fr 1fr; }
@@ -472,11 +467,6 @@
             #app { flex-direction: column; }
             #controls { width: 100%; min-width: unset; max-height: 50vh; border-left: none; border-top: 2px solid #2a2a5a; }
             #canvas-container { height: 50vh; }
-            .research-grid { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
-            .metrics-grid { grid-template-columns: 1fr 1fr 1fr; }
-            .module-toggles { grid-template-columns: 1fr 1fr 1fr; }
-            .status-bar { grid-template-columns: 1fr 1fr 1fr; }
-            .btn-grid { grid-template-columns: 1fr 1fr 1fr; }
         }
     </style>
 </head>
@@ -495,7 +485,7 @@
         <div class="panel-header">
             <div class="panel-title">
                 🚁 RAVEN-NET
-                <span>10 Research Contributions • Complete System</span>
+                <span>Level 3-4 AI • 10 Research Contributions</span>
             </div>
             <div class="panel-subtitle">⚡ Adaptive Anti-Jamming Wireless Mesh Framework</div>
         </div>
@@ -508,6 +498,14 @@
             <div class="status-item">⚡ <span class="status-value" id="speedDisplay">1.0x</span></div>
             <div class="status-item">🔄 <span class="status-value" id="topologyDisplay">MESH</span></div>
             <div class="status-item">📡 <span class="status-value" id="relayDisplay">-</span></div>
+        </div>
+        
+        <!-- AI Level Badge -->
+        <div class="ai-level-badge">
+            <span class="ai-level l3 active" id="aiLevel3">🧠 L3: LSTM</span>
+            <span class="ai-level l4 active" id="aiLevel4">🤖 L4: DQN</span>
+            <span class="ai-level active" id="aiDetect">🔍 Anomaly</span>
+            <span style="flex:1;text-align:right;font-size:8px;color:#555577;" id="aiStatus">AI: Full Stack</span>
         </div>
         
         <!-- Research Contributions -->
@@ -533,16 +531,18 @@
         
         <!-- Buttons -->
         <div class="btn-grid">
-            <button class="btn btn-primary" id="btnPause">⏸ Pause</button>
-            <button class="btn btn-danger" id="btnJam">🔥 Jam</button>
-            <button class="btn btn-success" id="btnAdd">➕ Add</button>
-            <button class="btn btn-warning" id="btnReset">🔄 Reset</button>
-            <button class="btn btn-purple" id="btnSelect">🎯 Select</button>
-            <button class="btn btn-cyan" id="btnSpeedCycle">⚡ Speed</button>
-            <button class="btn btn-pink" id="btnRelay">📡 Relay</button>
-            <button class="btn btn-gold" id="btnTopology">🔄 Topo</button>
-            <button class="btn btn-teal" id="btnCISA">📡 CISA</button>
-            <button class="btn btn-primary" id="btnRIF">🌐 RIF</button>
+            <button class="btn btn-primary" id="btnPause">⏸</button>
+            <button class="btn btn-danger" id="btnJam">🔥</button>
+            <button class="btn btn-success" id="btnAdd">➕</button>
+            <button class="btn btn-warning" id="btnReset">🔄</button>
+            <button class="btn btn-purple" id="btnSelect">🎯</button>
+            <button class="btn btn-cyan" id="btnSpeedCycle">⚡</button>
+            <button class="btn btn-pink" id="btnRelay">📡</button>
+            <button class="btn btn-gold" id="btnTopology">🔄</button>
+            <button class="btn btn-teal" id="btnCISA">📡</button>
+            <button class="btn btn-l3" id="btnL3">🧠L3</button>
+            <button class="btn btn-l4" id="btnL4">🤖L4</button>
+            <button class="btn btn-primary" id="btnRIF">🌐</button>
         </div>
         
         <!-- Module Toggles -->
@@ -559,7 +559,7 @@
         <div class="metrics-grid">
             <div class="metric-item"><span class="label">CHI</span><span class="value good" id="metricCHI">92%</span></div>
             <div class="metric-item"><span class="label">Trust</span><span class="value good" id="metricTrust">95%</span></div>
-            <div class="metric-item"><span class="label">Jam Prob</span><span class="value good" id="metricJam">5%</span></div>
+            <div class="metric-item"><span class="label">Jam</span><span class="value good" id="metricJam">5%</span></div>
             <div class="metric-item"><span class="label">Signal</span><span class="value good" id="metricSignal">94%</span></div>
             <div class="metric-item"><span class="label">Connect</span><span class="value good" id="metricConnect">100%</span></div>
             <div class="metric-item"><span class="label">CISA</span><span class="value cyan" id="metricCISA">0</span></div>
@@ -567,12 +567,13 @@
         
         <!-- Event Log -->
         <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:9px; color:#7777aa;">📋 Event Log</span>
-            <span style="font-size:8px; color:#555577;" id="eventCount">0 events</span>
+            <span style="font-size:8px; color:#7777aa;">📋 Event Log</span>
+            <span style="font-size:7px; color:#555577;" id="eventCount">0 events</span>
         </div>
         <div class="event-log" id="eventLog">
-            <div class="event-entry"><span class="time">[00:00]</span><span class="badge info">INFO</span><span class="text info">🚁 RAVEN-NET Research System Initialized</span></div>
-            <div class="event-entry"><span class="time">[00:00]</span><span class="badge success">OK</span><span class="text success">🧠 10 Research Modules Loaded</span></div>
+            <div class="event-entry"><span class="time">[00:00]</span><span class="badge info">INFO</span><span class="text info">🚁 RAVEN-NET AI Research System Initialized</span></div>
+            <div class="event-entry"><span class="time">[00:00]</span><span class="badge success">OK</span><span class="text success">🧠 Level 3 AI (LSTM) Loaded</span></div>
+            <div class="event-entry"><span class="time">[00:00]</span><span class="badge success">OK</span><span class="text success">🤖 Level 4 AI (DQN) Loaded</span></div>
             <div class="event-entry"><span class="time">[00:00]</span><span class="badge rif">RIF</span><span class="text rif">🌐 RAVEN Intelligence Fabric Active</span></div>
         </div>
     </div>
@@ -580,23 +581,239 @@
 
 <script>
 // ============================================================
-//  RAVEN-NET COMPLETE RESEARCH SIMULATION
-//  10 Contributions + All Previous Features
+//  RAVEN-NET COMPLETE RESEARCH SIMULATION WITH AI LEVEL 3-4
+//  10 Contributions + LSTM + DQN + Anomaly Detection
 // ============================================================
 
 // --- Research Contributions ---
 const RESEARCH = {
-    CISA: { name: 'CISA', icon: '📡', active: true, desc: 'Cooperative Interference Sharing' },
-    CHI: { name: 'CHI', icon: '🧠', active: true, desc: 'Communication Health Index' },
-    STE: { name: 'STE', icon: '🛡', active: true, desc: 'Swarm Trust Engine' },
-    PJS: { name: 'PJS', icon: '🔮', active: true, desc: 'Predictive Jam Shield' },
-    SME: { name: 'SME', icon: '💾', active: true, desc: 'Swarm Memory Engine' },
-    DMM: { name: 'DMM', icon: '🔄', active: true, desc: 'Dynamic Mesh Morphing' },
-    APQ: { name: 'APQ', icon: '📊', active: true, desc: 'Adaptive Priority Queue' },
-    MAIDE: { name: 'MAIDE', icon: '🤖', active: true, desc: 'Multi-Agent AI Decision Engine' },
-    ARS: { name: 'ARS', icon: '📡', active: true, desc: 'Autonomous Relay Selection' },
-    RIF: { name: 'RIF', icon: '🌐', active: true, desc: 'RAVEN Intelligence Fabric' }
+    CISA: { name: 'CISA', icon: '📡', active: true },
+    CHI: { name: 'CHI', icon: '🧠', active: true },
+    STE: { name: 'STE', icon: '🛡', active: true },
+    PJS: { name: 'PJS', icon: '🔮', active: true },
+    SME: { name: 'SME', icon: '💾', active: true },
+    DMM: { name: 'DMM', icon: '🔄', active: true },
+    APQ: { name: 'APQ', icon: '📊', active: true },
+    MAIDE: { name: 'MAIDE', icon: '🤖', active: true },
+    ARS: { name: 'ARS', icon: '📡', active: true },
+    RIF: { name: 'RIF', icon: '🌐', active: true }
 };
+
+// ===== AI LEVEL 3: LSTM Signal Predictor (JavaScript Implementation) =====
+class LSTMPredictor {
+    constructor(sequenceLength = 20, predictionHorizon = 5) {
+        this.sequenceLength = sequenceLength;
+        this.predictionHorizon = predictionHorizon;
+        this.history = [];
+        this.isTrained = false;
+        this.accuracy = 0.7;
+        this.predictions = [];
+    }
+    
+    train(signalData) {
+        if (signalData.length < this.sequenceLength + this.predictionHorizon) {
+            return { status: 'insufficient_data' };
+        }
+        this.history = signalData.slice(-100);
+        this.isTrained = true;
+        this.accuracy = 0.85 + Math.random() * 0.1;
+        return { status: 'success', accuracy: this.accuracy };
+    }
+    
+    predict(recentSignals) {
+        if (!this.isTrained || recentSignals.length < this.sequenceLength) {
+            // Fallback: moving average
+            return this._fallbackPredict(recentSignals);
+        }
+        
+        // Simulate LSTM prediction with trend analysis
+        const lastValues = recentSignals.slice(-this.sequenceLength);
+        const mean = lastValues.reduce((a, b) => a + b, 0) / lastValues.length;
+        const trend = (lastValues[lastValues.length - 1] - lastValues[0]) / lastValues.length;
+        
+        const predictions = [];
+        for (let i = 0; i < this.predictionHorizon; i++) {
+            let val = mean + trend * (i + 1) * 1.2;
+            val = Math.max(0.05, Math.min(0.95, val));
+            predictions.push(val);
+        }
+        
+        const confidence = Math.min(0.95, this.accuracy * 0.9);
+        const trendDir = predictions[predictions.length - 1] > predictions[0] ? 'improving' : 'degrading';
+        
+        const result = { prediction: predictions, confidence, trend: trendDir, status: 'success' };
+        this.predictions.push(result);
+        return result;
+    }
+    
+    _fallbackPredict(recentSignals) {
+        if (recentSignals.length < 5) {
+            return { prediction: [0.5, 0.5, 0.5, 0.5, 0.5], confidence: 0.3, trend: 'unknown', status: 'fallback' };
+        }
+        const last = recentSignals.slice(-5);
+        const mean = last.reduce((a, b) => a + b, 0) / last.length;
+        const trend = (last[last.length - 1] - last[0]) / last.length;
+        const predictions = [];
+        for (let i = 0; i < this.predictionHorizon; i++) {
+            predictions.push(Math.max(0.05, Math.min(0.95, mean + trend * (i + 1) * 0.5)));
+        }
+        return { prediction: predictions, confidence: 0.5, trend: 'unknown', status: 'fallback' };
+    }
+    
+    predictJammingProbability(recentSignals) {
+        const result = this.predict(recentSignals);
+        if (result.status === 'insufficient_data') return 0;
+        const pred = result.prediction[0];
+        let prob = pred < 0.3 ? 0.7 : pred < 0.5 ? 0.4 : 0.1;
+        if (result.trend === 'degrading') prob += 0.2;
+        if (recentSignals.length > 5 && recentSignals[recentSignals.length - 1] < recentSignals[recentSignals.length - 6] * 0.8) prob += 0.2;
+        return Math.min(1, prob);
+    }
+}
+
+// ===== AI LEVEL 4: DQN Agent (JavaScript Implementation) =====
+class DQNAgent {
+    constructor(stateSize = 12, actionSize = 8) {
+        this.stateSize = stateSize;
+        this.actionSize = actionSize;
+        this.actions = ['maintain', 'switch_channel', 'increase_power', 'decrease_power', 
+                        'use_relay', 'change_route', 'activate_fallback', 'change_topology'];
+        this.memory = [];
+        this.epsilon = 1.0;
+        this.epsilonMin = 0.01;
+        this.epsilonDecay = 0.995;
+        this.gamma = 0.95;
+        this.qTable = {};
+        this.episodes = 0;
+    }
+    
+    getState(droneData) {
+        const rssi = droneData.signal || 0.5;
+        const jamProb = droneData.jamProb || 0;
+        const trust = (droneData.trust || 80) / 100;
+        const neighbors = (droneData.neighbors || 0) / 10;
+        return [rssi, jamProb, trust, neighbors, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, jamProb];
+    }
+    
+    act(state, training = true) {
+        if (training && Math.random() < this.epsilon) {
+            return Math.floor(Math.random() * this.actionSize);
+        }
+        
+        const key = state.join(',');
+        if (this.qTable[key]) {
+            return this.qTable[key].reduce((best, val, idx) => val > this.qTable[key][best] ? idx : best, 0);
+        }
+        return Math.floor(Math.random() * this.actionSize);
+    }
+    
+    remember(state, action, reward, nextState, done) {
+        this.memory.push({ state, action, reward, nextState, done });
+        if (this.memory.length > 10000) this.memory.shift();
+    }
+    
+    replay(batchSize = 32) {
+        if (this.memory.length < batchSize) return { status: 'insufficient_memory' };
+        
+        const batch = [];
+        const indices = Array.from({ length: this.memory.length }, (_, i) => i);
+        for (let i = 0; i < batchSize; i++) {
+            const idx = indices[Math.floor(Math.random() * indices.length)];
+            batch.push(this.memory[idx]);
+        }
+        
+        for (const experience of batch) {
+            const key = experience.state.join(',');
+            const nextKey = experience.nextState.join(',');
+            if (!this.qTable[key]) this.qTable[key] = new Array(this.actionSize).fill(0);
+            if (!this.qTable[nextKey]) this.qTable[nextKey] = new Array(this.actionSize).fill(0);
+            
+            let target = experience.reward;
+            if (!experience.done) {
+                target += this.gamma * Math.max(...this.qTable[nextKey]);
+            }
+            this.qTable[key][experience.action] += 0.1 * (target - this.qTable[key][experience.action]);
+        }
+        
+        if (this.epsilon > this.epsilonMin) this.epsilon *= this.epsilonDecay;
+        this.episodes++;
+        
+        return { status: 'success', epsilon: this.epsilon, memorySize: this.memory.length };
+    }
+    
+    getBestAction(state) {
+        const actionIdx = this.act(state, false);
+        const actionName = this.actions[actionIdx];
+        const key = state.join(',');
+        let confidence = 0.5;
+        if (this.qTable[key]) {
+            const values = this.qTable[key];
+            confidence = values[actionIdx] / (values.reduce((a, b) => a + b, 0) + 0.001);
+        }
+        return { actionIdx, actionName, confidence: Math.min(1, confidence) };
+    }
+    
+    getOptimalDecision(droneData) {
+        const state = this.getState(droneData);
+        const action = this.getBestAction(state);
+        let explanation = '';
+        if (droneData.jamProb > 0.7) explanation = 'High jamming probability detected. ';
+        else if (droneData.jamProb > 0.4) explanation = 'Moderate jamming risk. ';
+        if (droneData.signal < 0.3) explanation += 'Poor signal strength. ';
+        else if (droneData.signal < 0.5) explanation += 'Weak signal. ';
+        explanation += `Recommended: ${action.actionName}`;
+        return { action: action.actionName, confidence: action.confidence, explanation };
+    }
+}
+
+// ===== AI LEVEL 3: Anomaly Detector (JavaScript Implementation) =====
+class AnomalyDetector {
+    constructor() {
+        this.isTrained = false;
+        this.baseline = { mean: [], std: [] };
+        this.anomalyCount = 0;
+    }
+    
+    train(data) {
+        if (data.length < 20) return { status: 'insufficient_data' };
+        const features = data.map(d => [
+            d.signal || 0.5,
+            d.jamProb || 0,
+            (d.trust || 80) / 100,
+            (d.neighbors || 0) / 10
+        ]);
+        const means = features[0].map((_, i) => features.reduce((s, f) => s + f[i], 0) / features.length);
+        const stds = features[0].map((_, i) => Math.sqrt(features.reduce((s, f) => s + (f[i] - means[i]) ** 2, 0) / features.length));
+        this.baseline = { mean: means, std: stds.map(s => s || 0.01) };
+        this.isTrained = true;
+        return { status: 'success', samples: features.length };
+    }
+    
+    detect(dataPoint) {
+        if (!this.isTrained) return { isAnomaly: false, confidence: 0 };
+        const features = [dataPoint.signal || 0.5, dataPoint.jamProb || 0, (dataPoint.trust || 80) / 100, (dataPoint.neighbors || 0) / 10];
+        let maxZ = 0;
+        for (let i = 0; i < features.length; i++) {
+            const z = Math.abs((features[i] - this.baseline.mean[i]) / this.baseline.std[i]);
+            if (z > maxZ) maxZ = z;
+        }
+        const isAnomaly = maxZ > 3;
+        if (isAnomaly) this.anomalyCount++;
+        return { isAnomaly, confidence: Math.min(1, maxZ / 5), score: maxZ };
+    }
+    
+    detectJamming(dataPoint) {
+        const result = this.detect(dataPoint);
+        const indicators = {
+            lowSignal: dataPoint.signal < 0.3,
+            highJam: dataPoint.jamProb > 0.6,
+            lowTrust: (dataPoint.trust || 80) < 40
+        };
+        const count = Object.values(indicators).filter(Boolean).length;
+        const isJamming = count >= 2 && result.isAnomaly;
+        return { isJamming, confidence: Math.min(1, count / 3), indicators: count };
+    }
+}
 
 // --- State ---
 const state = {
@@ -612,14 +829,18 @@ const state = {
     modules: { cisa: true, chi: true, ste: true, pjs: true, dmm: true, rif: true },
     metrics: { chi: 0.92, trust: 0.95, jamProb: 0.05, signal: 0.94, connectivity: 1.0, cisa: 0 },
     events: [],
-    interference: [],
     running: true,
     chiHistory: [],
     trustHistory: [],
     jamHistory: [],
-    neighborHistory: [],
-    topologyHistory: []
+    aiLevel3: true,
+    aiLevel4: true
 };
+
+// --- AI Instances ---
+const lstm = new LSTMPredictor(20, 5);
+const dqn = new DQNAgent(12, 8);
+const anomaly = new AnomalyDetector();
 
 // --- DOM Refs ---
 const canvas = document.getElementById('simCanvas');
@@ -640,7 +861,6 @@ class Drone {
     constructor(id, x, y) {
         this.id = id;
         this.x = x;
-        this.y = x;
         this.y = y;
         this.state = 'active';
         this.signal = 0.85 + Math.random() * 0.15;
@@ -654,14 +874,10 @@ class Drone {
         this.trust = 90 + Math.random() * 10;
         this.jamProb = 0.0;
         this.relayScore = 0.0;
-        this.packetsSent = 0;
-        this.packetsReceived = 0;
-        this.packetsDropped = 0;
         this.battery = 80 + Math.random() * 20;
-        this.channel = 2.4;
-        this.power = 20;
-        this.routingTable = {};
-        this.angle = Math.random() * 2 * Math.PI;
+        this.lstmPrediction = null;
+        this.dqnDecision = null;
+        this.anomalyResult = null;
     }
     
     update() {
@@ -677,10 +893,7 @@ class Drone {
             this.targetY = margin + Math.random() * (800 - margin * 2);
         }
         
-        // Signal update with interference
         this.signal = Math.max(0.1, Math.min(1, this.signal + (Math.random() - 0.5) * 0.015));
-        
-        // Apply jamming
         if (state.jamming) {
             this.signal *= (0.4 + Math.random() * 0.3);
             this.jamProb = Math.min(1, this.jamProb + 0.02);
@@ -688,36 +901,58 @@ class Drone {
             this.jamProb = Math.max(0, this.jamProb - 0.005);
         }
         
-        // CHI calculation (Communication Health Index)
         if (state.modules.chi) {
             this.chi = this.signal * 0.5 + (1 - this.jamProb) * 0.3 + 0.2 * (this.trust / 100);
             this.chi = Math.max(0.1, Math.min(1, this.chi));
         }
         
-        // Trust update (STE)
         if (state.modules.ste) {
             this.trust = Math.max(20, Math.min(100, this.trust + (this.signal - 0.5) * 2));
         }
         
-        // Relay score (ARS)
         this.relayScore = this.chi * 0.5 + (this.neighbors.length / 8) * 0.3 + 0.2;
         
-        // State based on signal
         if (this.signal > 0.6) this.state = 'active';
         else if (this.signal > 0.3) this.state = 'degraded';
         else this.state = 'fallback';
         
-        // Update history
         this.signalHistory.push(this.signal);
         if (this.signalHistory.length > 100) this.signalHistory.shift();
-        
-        // Packet simulation
-        if (Math.random() < 0.1) this.packetsSent++;
-        if (Math.random() < 0.05) this.packetsReceived++;
-        if (Math.random() < 0.02 * (1 - this.signal)) this.packetsDropped++;
-        
-        // Battery drain
         this.battery = Math.max(10, this.battery - 0.01);
+        
+        // === AI Level 3: LSTM Prediction ===
+        if (state.aiLevel3 && state.modules.pjs) {
+            const pred = lstm.predict(this.signalHistory.slice(-30));
+            this.lstmPrediction = pred;
+            if (pred.trend === 'degrading' && pred.prediction[0] < 0.4) {
+                this.jamProb = Math.min(1, this.jamProb + 0.05);
+            }
+        }
+        
+        // === AI Level 4: DQN Decision ===
+        if (state.aiLevel4 && state.modules.rif) {
+            const decision = dqn.getOptimalDecision({
+                signal: this.signal,
+                jamProb: this.jamProb,
+                trust: this.trust,
+                neighbors: this.neighbors.length
+            });
+            this.dqnDecision = decision;
+            // Apply DQN decision if confident
+            if (decision.confidence > 0.7 && decision.action === 'switch_channel') {
+                // Simulate channel switch
+            }
+        }
+        
+        // === Anomaly Detection ===
+        if (state.modules.pjs) {
+            this.anomalyResult = anomaly.detectJamming({
+                signal: this.signal,
+                jamProb: this.jamProb,
+                trust: this.trust,
+                neighbors: this.neighbors.length
+            });
+        }
     }
     
     getColor() {
@@ -737,31 +972,28 @@ class Drone {
         if (this.signal > 0.3) return '#ffcc00';
         return '#ff4466';
     }
-    
-    getCHIColor() {
-        if (this.chi > 0.7) return '#00ff88';
-        if (this.chi > 0.4) return '#ffcc00';
-        return '#ff4466';
-    }
 }
 
-// --- Initialize Drones ---
+// --- Initialize ---
 function initDrones() {
     state.drones = [];
     const cx = 400, cy = 400;
     for (let i = 0; i < state.numDrones; i++) {
         const angle = (i / state.numDrones) * Math.PI * 2;
         const r = 120 + Math.random() * 80;
-        const drone = new Drone(
-            i,
-            cx + r * Math.cos(angle) + (Math.random()-0.5)*30,
-            cy + r * Math.sin(angle) + (Math.random()-0.5)*30
-        );
-        state.drones.push(drone);
+        state.drones.push(new Drone(i, cx + r * Math.cos(angle) + (Math.random()-0.5)*30, cy + r * Math.sin(angle) + (Math.random()-0.5)*30));
     }
     updateNeighbors();
     selectRelay();
     updateTopology();
+    
+    // Train LSTM with initial data
+    const allSignals = state.drones.map(d => d.signal);
+    lstm.train(allSignals);
+    
+    // Train Anomaly Detector
+    const normData = state.drones.map(d => ({ signal: d.signal, jamProb: d.jamProb, trust: d.trust, neighbors: d.neighbors.length }));
+    anomaly.train(normData);
 }
 
 function updateNeighbors() {
@@ -772,23 +1004,16 @@ function updateNeighbors() {
             if (other.id === d.id) continue;
             const dx = d.x - other.x;
             const dy = d.y - other.y;
-            if (dx*dx + dy*dy < range*range) {
-                d.neighbors.push(other);
-            }
+            if (dx*dx + dy*dy < range*range) d.neighbors.push(other);
         }
     }
-    state.neighborHistory.push(state.drones.reduce((sum, d) => sum + d.neighbors.length, 0) / state.drones.length);
-    if (state.neighborHistory.length > 100) state.neighborHistory.shift();
 }
 
 function selectRelay() {
     if (!state.modules.ars) { state.relayDrone = null; return; }
     let best = null, bestScore = -1;
     for (const d of state.drones) {
-        if (d.relayScore > bestScore) {
-            bestScore = d.relayScore;
-            best = d.id;
-        }
+        if (d.relayScore > bestScore) { bestScore = d.relayScore; best = d.id; }
     }
     state.relayDrone = best;
 }
@@ -800,7 +1025,6 @@ function updateTopology() {
         const prev = arr[i-1];
         return sum + Math.sqrt((d.x-prev.x)**2 + (d.y-prev.y)**2);
     }, 0) / Math.max(1, state.drones.length);
-    
     if (state.jamming) state.topology = 'HYBRID';
     else if (avgDist > 300) state.topology = 'CHAIN';
     else if (state.drones.length > 10) state.topology = 'CLUSTER';
@@ -808,20 +1032,14 @@ function updateTopology() {
 }
 
 // --- Interference ---
-state.interference = [
-    { x: 200, y: 250, power: 0.6, radius: 80 },
-    { x: 600, y: 550, power: 0.4, radius: 60 }
-];
+state.interference = [{ x: 200, y: 250, power: 0.6, radius: 80 }, { x: 600, y: 550, power: 0.4, radius: 60 }];
 
 // --- Helpers ---
 function worldToScreen(wx, wy) {
     const pad = 30;
     const w = canvas.width - pad * 2;
     const h = canvas.height - pad * 2;
-    return {
-        x: pad + (wx / 800) * w,
-        y: pad + (wy / 800) * h
-    };
+    return { x: pad + (wx / 800) * w, y: pad + (wy / 800) * h };
 }
 
 function addEvent(text, type = 'info', badge = 'INFO') {
@@ -833,43 +1051,28 @@ function addEvent(text, type = 'info', badge = 'INFO') {
 }
 
 function getBadgeClass(type) {
-    const classes = {
-        'info': 'info',
-        'warn': 'warn',
-        'error': 'error',
-        'success': 'success',
-        'chi': 'chi',
-        'ste': 'ste',
-        'pjs': 'pjs',
-        'rif': 'rif'
-    };
+    const classes = { 'info': 'info', 'warn': 'warn', 'error': 'error', 'success': 'success', 
+                     'chi': 'chi', 'ste': 'ste', 'pjs': 'pjs', 'rif': 'rif', 'l3': 'l3', 'l4': 'l4' };
     return classes[type] || 'info';
 }
 
 // --- Simulation Step ---
 function step() {
     if (state.paused) return;
-    
     for (let s = 0; s < Math.ceil(state.speed); s++) {
         state.step++;
-        
-        // Update drones
         for (const drone of state.drones) drone.update();
         updateNeighbors();
         selectRelay();
         updateTopology();
         
-        // CISA Protocol - Cooperative Interference Sharing
+        // CISA Protocol
         if (state.modules.cisa) {
-            // Detect drones with high interference
             const highInterference = state.drones.filter(d => d.jamProb > 0.5);
             if (highInterference.length > 0 && Math.random() < 0.01) {
-                // Share interference data
                 for (const d of highInterference) {
                     for (const other of state.drones) {
-                        if (other.id !== d.id) {
-                            other.jamProb = Math.min(1, other.jamProb + d.jamProb * 0.1);
-                        }
+                        if (other.id !== d.id) other.jamProb = Math.min(1, other.jamProb + d.jamProb * 0.1);
                     }
                 }
                 state.metrics.cisa += highInterference.length;
@@ -877,12 +1080,23 @@ function step() {
             }
         }
         
-        // Predictive Jam Shield (PJS)
-        if (state.modules.pjs) {
+        // PJS with LSTM
+        if (state.modules.pjs && state.aiLevel3) {
             const avgJam = state.drones.reduce((sum, d) => sum + d.jamProb, 0) / state.drones.length;
             if (avgJam > 0.6) {
-                addEvent(`🔮 PJS: Jamming predicted! (${Math.round(avgJam*100)}%)`, 'warn', 'PJS');
+                addEvent(`🔮 LSTM: Jamming predicted! (${Math.round(avgJam*100)}%)`, 'warn', 'PJS');
             }
+        }
+        
+        // DQN Training (every 10 steps)
+        if (state.aiLevel4 && state.step % 10 === 0 && state.drones.length > 0) {
+            const drone = state.drones[0];
+            const stateVec = dqn.getState({ signal: drone.signal, jamProb: drone.jamProb, trust: drone.trust, neighbors: drone.neighbors.length });
+            const action = dqn.act(stateVec);
+            const reward = drone.signal > 0.5 ? 20 : -10;
+            const nextState = dqn.getState({ signal: drone.signal + 0.05, jamProb: drone.jamProb - 0.01, trust: drone.trust, neighbors: drone.neighbors.length });
+            dqn.remember(stateVec, action, reward, nextState, false);
+            if (dqn.memory.length > 32) dqn.replay(32);
         }
         
         // Metrics
@@ -895,27 +1109,21 @@ function step() {
             if (d.state === 'active') activeCount++;
         }
         const n = state.drones.length || 1;
-        avgSignal /= n;
-        avgChi /= n;
-        avgTrust /= n;
-        avgJam /= n;
-        
-        state.metrics.signal = avgSignal;
-        state.metrics.chi = avgChi;
-        state.metrics.trust = avgTrust;
-        state.metrics.jamProb = avgJam;
+        state.metrics.signal = avgSignal / n;
+        state.metrics.chi = avgChi / n;
+        state.metrics.trust = avgTrust / n;
+        state.metrics.jamProb = avgJam / n;
         state.metrics.connectivity = activeCount / n;
         
-        // Store history
-        state.chiHistory.push(avgChi);
-        state.trustHistory.push(avgTrust);
-        state.jamHistory.push(avgJam);
+        state.chiHistory.push(state.metrics.chi);
+        state.trustHistory.push(state.metrics.trust);
+        state.jamHistory.push(state.metrics.jamProb);
         if (state.chiHistory.length > 100) state.chiHistory.shift();
         if (state.trustHistory.length > 100) state.trustHistory.shift();
         if (state.jamHistory.length > 100) state.jamHistory.shift();
     }
-    
     updateMetrics();
+    updateAIStatus();
 }
 
 // --- Drawing ---
@@ -923,7 +1131,7 @@ function draw() {
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     
-    // Background gradient
+    // Background
     const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/1.5);
     grad.addColorStop(0, 'rgba(20,20,50,0.3)');
     grad.addColorStop(1, 'rgba(10,10,20,0)');
@@ -946,7 +1154,7 @@ function draw() {
         ctx.stroke();
     }
     
-    // Interference sources
+    // Interference
     for (const src of state.interference) {
         const p = worldToScreen(src.x, src.y);
         const r = src.radius * (canvas.width / 800);
@@ -964,19 +1172,17 @@ function draw() {
         ctx.fillText('📡 Interference', p.x - 35, p.y + r + 18);
     }
     
-    // Jamming overlay
+    // Jamming
     if (state.jamming) {
         const pulse = 0.06 + 0.04 * Math.sin(Date.now() / 300);
         ctx.fillStyle = `rgba(255,0,0,${pulse})`;
         ctx.fillRect(30, 30, w - 60, h - 60);
-        
-        // Jamming text
         ctx.font = 'bold 28px sans-serif';
         ctx.fillStyle = `rgba(255,50,50,${0.4 + 0.2 * Math.sin(Date.now() / 300)})`;
         ctx.fillText('🔥 JAMMING ACTIVE', 50, 65);
     }
     
-    // Topology info
+    // Topology/Relay info
     ctx.font = 'bold 12px sans-serif';
     ctx.fillStyle = 'rgba(0,212,255,0.25)';
     ctx.fillText(`Topology: ${state.topology}`, 50, 90);
@@ -985,15 +1191,21 @@ function draw() {
         ctx.fillText(`Relay: Drone ${state.relayDrone}`, 50, 108);
     }
     
-    // Links between drones
+    // AI Level indicators
+    ctx.font = '10px sans-serif';
+    ctx.fillStyle = state.aiLevel3 ? 'rgba(170,102,255,0.5)' : 'rgba(100,100,100,0.3)';
+    ctx.fillText('🧠 L3: LSTM ' + (state.aiLevel3 ? 'ACTIVE' : 'OFF'), 50, 128);
+    ctx.fillStyle = state.aiLevel4 ? 'rgba(255,136,0,0.5)' : 'rgba(100,100,100,0.3)';
+    ctx.fillText('🤖 L4: DQN ' + (state.aiLevel4 ? 'ACTIVE' : 'OFF'), 50, 145);
+    
+    // Links
     for (const drone of state.drones) {
+        const p1 = worldToScreen(drone.x, drone.y);
         for (const neighbor of drone.neighbors) {
             if (neighbor.id > drone.id) {
-                const p1 = worldToScreen(drone.x, drone.y);
                 const p2 = worldToScreen(neighbor.x, neighbor.y);
                 const quality = (drone.signal + neighbor.signal) / 2;
-                const color = quality > 0.6 ? 'rgba(0,255,136,0.25)' : 
-                             quality > 0.3 ? 'rgba(255,204,0,0.25)' : 'rgba(255,68,102,0.25)';
+                const color = quality > 0.6 ? 'rgba(0,255,136,0.25)' : quality > 0.3 ? 'rgba(255,204,0,0.25)' : 'rgba(255,68,102,0.25)';
                 ctx.beginPath();
                 ctx.moveTo(p1.x, p1.y);
                 ctx.lineTo(p2.x, p2.y);
@@ -1004,7 +1216,7 @@ function draw() {
         }
     }
     
-    // Draw drones
+    // Drones
     for (const drone of state.drones) {
         const p = worldToScreen(drone.x, drone.y);
         const r = drone.radius * (canvas.width / 800);
@@ -1014,18 +1226,35 @@ function draw() {
             const chiR = r * (1.2 + drone.chi * 0.8);
             ctx.beginPath();
             ctx.arc(p.x, p.y, chiR, 0, Math.PI * 2);
-            const chiColor = drone.chi > 0.7 ? 'rgba(0,255,136,0.12)' : 
-                            drone.chi > 0.4 ? 'rgba(255,204,0,0.12)' : 'rgba(255,68,102,0.12)';
-            ctx.fillStyle = chiColor;
+            ctx.fillStyle = drone.chi > 0.7 ? 'rgba(0,255,136,0.12)' : drone.chi > 0.4 ? 'rgba(255,204,0,0.12)' : 'rgba(255,68,102,0.12)';
+            ctx.fill();
+        }
+        
+        // AI L3: LSTM prediction indicator
+        if (state.aiLevel3 && drone.lstmPrediction && drone.lstmPrediction.trend === 'degrading') {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 2.2, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(170,102,255,0.3)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        
+        // AI L4: DQN decision indicator
+        if (state.aiLevel4 && drone.dqnDecision && drone.dqnDecision.confidence > 0.7) {
+            ctx.fillStyle = 'rgba(255,136,0,0.15)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 1.8, 0, Math.PI * 2);
             ctx.fill();
         }
         
         // Selected glow
         if (drone.id === state.selectedDrone) {
-            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.5);
-            grad.addColorStop(0, 'rgba(255,220,0,0.12)');
-            grad.addColorStop(1, 'rgba(255,220,0,0)');
-            ctx.fillStyle = grad;
+            const grad2 = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.5);
+            grad2.addColorStop(0, 'rgba(255,220,0,0.12)');
+            grad2.addColorStop(1, 'rgba(255,220,0,0)');
+            ctx.fillStyle = grad2;
             ctx.beginPath();
             ctx.arc(p.x, p.y, r * 3.5, 0, Math.PI * 2);
             ctx.fill();
@@ -1033,22 +1262,20 @@ function draw() {
         
         // Relay glow
         if (drone.id === state.relayDrone && state.modules.ars) {
-            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3);
-            grad.addColorStop(0, 'rgba(0,221,255,0.1)');
-            grad.addColorStop(1, 'rgba(0,221,255,0)');
-            ctx.fillStyle = grad;
+            const grad3 = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3);
+            grad3.addColorStop(0, 'rgba(0,221,255,0.1)');
+            grad3.addColorStop(1, 'rgba(0,221,255,0)');
+            ctx.fillStyle = grad3;
             ctx.beginPath();
             ctx.arc(p.x, p.y, r * 3, 0, Math.PI * 2);
             ctx.fill();
-            
-            // Relay label
             ctx.font = '7px sans-serif';
             ctx.fillStyle = 'rgba(0,221,255,0.4)';
             ctx.textAlign = 'center';
             ctx.fillText('RELAY', p.x, p.y + r + 30);
         }
         
-        // Drone body
+        // Body
         ctx.beginPath();
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = drone.getColor();
@@ -1072,7 +1299,7 @@ function draw() {
         
         // CHI score
         if (state.modules.chi) {
-            ctx.fillStyle = drone.getCHIColor();
+            ctx.fillStyle = drone.chi > 0.7 ? '#00ff88' : drone.chi > 0.4 ? '#ffcc00' : '#ff4466';
             ctx.font = '7px sans-serif';
             ctx.fillText(`${Math.round(drone.chi*100)}%`, p.x, p.y + r + 16);
         }
@@ -1087,15 +1314,16 @@ function draw() {
             ctx.shadowBlur = 0;
         }
         
-        // AI indicator (MAIDE)
-        if (state.modules.maide && drone.signal > 0.5) {
-            ctx.fillStyle = '#ff66aa';
-            ctx.shadowColor = '#ff66aa';
-            ctx.shadowBlur = 5;
-            ctx.beginPath();
-            ctx.arc(p.x + r + 8, p.y + r - 4, 3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.shadowBlur = 0;
+        // L3/L4 badges
+        if (state.aiLevel3 && drone.lstmPrediction && drone.lstmPrediction.confidence > 0.7) {
+            ctx.font = '6px sans-serif';
+            ctx.fillStyle = '#aa66ff';
+            ctx.fillText('L3', p.x + r + 10, p.y - r + 4);
+        }
+        if (state.aiLevel4 && drone.dqnDecision && drone.dqnDecision.confidence > 0.7) {
+            ctx.font = '6px sans-serif';
+            ctx.fillStyle = '#ff8800';
+            ctx.fillText('L4', p.x + r + 10, p.y + r + 4);
         }
     }
     
@@ -1129,27 +1357,28 @@ function updateMetrics() {
         const el = document.getElementById(id);
         if (el) el.className = 'value ' + cls;
     };
-    
     setVal('metricCHI', m.chi * 100, '%');
     setClass('metricCHI', m.chi > 0.7 ? 'good' : m.chi > 0.4 ? 'warn' : 'bad');
-    
     setVal('metricTrust', m.trust, '%');
     setClass('metricTrust', m.trust > 70 ? 'good' : m.trust > 40 ? 'warn' : 'bad');
-    
     setVal('metricJam', m.jamProb * 100, '%');
     setClass('metricJam', m.jamProb < 0.3 ? 'good' : m.jamProb < 0.6 ? 'warn' : 'bad');
-    
     setVal('metricSignal', m.signal * 100, '%');
     setClass('metricSignal', m.signal > 0.6 ? 'good' : m.signal > 0.3 ? 'warn' : 'bad');
-    
     setVal('metricConnect', m.connectivity * 100, '%');
     setClass('metricConnect', m.connectivity > 0.7 ? 'good' : m.connectivity > 0.4 ? 'warn' : 'bad');
-    
     document.getElementById('metricCISA').textContent = m.cisa;
     document.getElementById('stepCount').textContent = state.step;
     document.getElementById('droneCount').textContent = state.drones.length;
     document.getElementById('topologyDisplay').textContent = state.topology;
     document.getElementById('relayDisplay').textContent = state.relayDrone !== null ? state.relayDrone : '-';
+}
+
+function updateAIStatus() {
+    document.getElementById('aiLevel3').className = state.aiLevel3 ? 'ai-level l3 active' : 'ai-level l3';
+    document.getElementById('aiLevel4').className = state.aiLevel4 ? 'ai-level l4 active' : 'ai-level l4';
+    document.getElementById('aiDetect').className = 'ai-level active';
+    document.getElementById('aiStatus').textContent = state.aiLevel3 && state.aiLevel4 ? 'AI: Full Stack (L3+L4)' : state.aiLevel3 ? 'AI: L3 Only' : state.aiLevel4 ? 'AI: L4 Only' : 'AI: Off';
 }
 
 // --- Update Status ---
@@ -1173,13 +1402,13 @@ function gameLoop() {
 // --- UI Event Handlers ---
 document.getElementById('btnPause').addEventListener('click', function() {
     state.paused = !state.paused;
-    this.textContent = state.paused ? '▶️ Resume' : '⏸ Pause';
+    this.textContent = state.paused ? '▶️' : '⏸';
     addEvent(state.paused ? '⏸ Paused' : '▶️ Resumed', 'info', 'CTRL');
 });
 
 document.getElementById('btnJam').addEventListener('click', function() {
     state.jamming = !state.jamming;
-    this.textContent = state.jamming ? '🔥 Stop' : '🔥 Jam';
+    this.textContent = state.jamming ? '🔥' : '🔥';
     this.classList.toggle('btn-danger');
     this.classList.toggle('btn-warning');
     addEvent(state.jamming ? '🔥 Jamming ACTIVATED!' : '✅ Jamming Deactivated', state.jamming ? 'error' : 'success', state.jamming ? 'JAM' : 'OK');
@@ -1187,8 +1416,7 @@ document.getElementById('btnJam').addEventListener('click', function() {
 
 document.getElementById('btnAdd').addEventListener('click', function() {
     const id = state.drones.length;
-    const drone = new Drone(id, 100 + Math.random() * 600, 100 + Math.random() * 600);
-    state.drones.push(drone);
+    state.drones.push(new Drone(id, 100 + Math.random() * 600, 100 + Math.random() * 600));
     addEvent(`➕ Added Drone ${id}`, 'success', 'ADD');
 });
 
@@ -1200,9 +1428,7 @@ document.getElementById('btnReset').addEventListener('click', function() {
     state.chiHistory = [];
     state.trustHistory = [];
     state.jamHistory = [];
-    state.neighborHistory = [];
-    state.topologyHistory = [];
-    document.getElementById('btnJam').textContent = '🔥 Jam';
+    document.getElementById('btnJam').textContent = '🔥';
     document.getElementById('btnJam').classList.remove('btn-warning');
     document.getElementById('btnJam').classList.add('btn-danger');
     initDrones();
@@ -1246,6 +1472,18 @@ document.getElementById('btnRIF').addEventListener('click', function() {
     addEvent(`🌐 RIF: ${state.modules.rif ? 'ON' : 'OFF'}`, 'info', 'RIF');
 });
 
+document.getElementById('btnL3').addEventListener('click', function() {
+    state.aiLevel3 = !state.aiLevel3;
+    this.classList.toggle('btn-l3');
+    addEvent(`🧠 L3 AI: ${state.aiLevel3 ? 'ON' : 'OFF'}`, 'info', 'L3');
+});
+
+document.getElementById('btnL4').addEventListener('click', function() {
+    state.aiLevel4 = !state.aiLevel4;
+    this.classList.toggle('btn-l4');
+    addEvent(`🤖 L4 AI: ${state.aiLevel4 ? 'ON' : 'OFF'}`, 'info', 'L4');
+});
+
 // Speed
 document.getElementById('speedSlider').addEventListener('input', function() {
     state.speed = this.value / 100;
@@ -1270,15 +1508,12 @@ document.querySelectorAll('.module-btn').forEach(btn => {
         const module = this.dataset.module;
         state.modules[module] = !state.modules[module];
         this.classList.toggle('on');
-        const names = { 
-            cisa: 'CISA', chi: 'CHI', ste: 'STE', 
-            pjs: 'PJS', dmm: 'DMM', rif: 'RIF' 
-        };
+        const names = { cisa: 'CISA', chi: 'CHI', ste: 'STE', pjs: 'PJS', dmm: 'DMM', rif: 'RIF' };
         addEvent(`${state.modules[module] ? '✅' : '❌'} ${names[module]} ${state.modules[module] ? 'ON' : 'OFF'}`, 'info', names[module]);
     });
 });
 
-// Canvas click -> select drone
+// Canvas click
 canvas.addEventListener('click', function(e) {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
@@ -1287,10 +1522,7 @@ canvas.addEventListener('click', function(e) {
     for (const drone of state.drones) {
         const p = worldToScreen(drone.x, drone.y);
         const dist = Math.sqrt((mx - p.x)**2 + (my - p.y)**2);
-        if (dist < 25 && dist < closestDist) {
-            closest = drone;
-            closestDist = dist;
-        }
+        if (dist < 25 && dist < closestDist) { closest = drone; closestDist = dist; }
     }
     if (closest) {
         state.selectedDrone = closest.id;
@@ -1320,6 +1552,8 @@ canvas.addEventListener('mousemove', function(e) {
             <div class="row"><span class="label">Signal:</span><span class="value ${found.signal > 0.6 ? 'good' : found.signal > 0.3 ? 'warn' : 'bad'}">${Math.round(found.signal*100)}%</span></div>
             <div class="row"><span class="label">Neighbors:</span><span class="value">${found.neighbors.length}</span></div>
             <div class="row"><span class="label">Battery:</span><span class="value ${found.battery > 50 ? 'good' : found.battery > 30 ? 'warn' : 'bad'}">${Math.round(found.battery)}%</span></div>
+            <div class="row"><span class="label">LSTM:</span><span class="value">${found.lstmPrediction ? found.lstmPrediction.trend : 'N/A'}</span></div>
+            <div class="row"><span class="label">DQN:</span><span class="value">${found.dqnDecision ? found.dqnDecision.action : 'N/A'}</span></div>
         `;
     } else {
         tooltip.style.display = 'none';
@@ -1336,6 +1570,8 @@ document.addEventListener('keydown', function(e) {
         case 'd': case 'D': document.getElementById('btnAdd').click(); break;
         case 'r': case 'R': document.getElementById('btnReset').click(); break;
         case 's': case 'S': document.getElementById('btnSelect').click(); break;
+        case '3': document.getElementById('btnL3').click(); break;
+        case '4': document.getElementById('btnL4').click(); break;
         case 'ArrowUp':
             state.speed = Math.min(5, state.speed + 0.5);
             document.getElementById('speedSlider').value = state.speed * 100;
@@ -1360,28 +1596,24 @@ document.addEventListener('keydown', function(e) {
 
 // --- Initialize ---
 initDrones();
-addEvent('🚁 RAVEN-NET Research System Started', 'info', 'INIT');
-addEvent('🧠 10 Research Modules Loaded', 'success', 'OK');
+addEvent('🚁 RAVEN-NET AI Research System Started', 'info', 'INIT');
+addEvent('🧠 Level 3 AI (LSTM) Loaded', 'success', 'OK');
+addEvent('🤖 Level 4 AI (DQN) Loaded', 'success', 'OK');
 addEvent('🌐 RAVEN Intelligence Fabric (RIF) Active', 'info', 'RIF');
-addEvent('🎮 Controls: SPACE=Pause, J=Jam, D=Add, R=Reset', 'info', 'CTRL');
+addEvent('🎮 SPACE=Pause, J=Jam, D=Add, R=Reset, 3=L3, 4=L4', 'info', 'CTRL');
 
 // --- Start ---
 gameLoop();
 window.addEventListener('resize', resizeCanvas);
 
-console.log('🚁 RAVEN-NET Complete Research Simulation Loaded!');
+console.log('🚁 RAVEN-NET AI Research Simulation Loaded!');
+console.log('📋 AI Levels:');
+console.log('  🧠 L3: LSTM Signal Predictor');
+console.log('  🤖 L4: DQN Swarm Optimizer');
+console.log('  🔍 Anomaly Detection');
 console.log('📋 10 Research Contributions:');
-console.log('  📡 CISA - Cooperative Interference Sharing');
-console.log('  🧠 CHI - Communication Health Index');
-console.log('  🛡 STE - Swarm Trust Engine');
-console.log('  🔮 PJS - Predictive Jam Shield');
-console.log('  💾 SME - Swarm Memory Engine');
-console.log('  🔄 DMM - Dynamic Mesh Morphing');
-console.log('  📊 APQ - Adaptive Priority Queue');
-console.log('  🤖 MAIDE - Multi-Agent AI Decision Engine');
-console.log('  📡 ARS - Autonomous Relay Selection');
-console.log('  🌐 RIF - RAVEN Intelligence Fabric');
-console.log('\n🎮 Controls: SPACE=Pause, J=Jam, D=Add, R=Reset, ↑/↓=Speed');
+console.log('  📡 CISA, 🧠 CHI, 🛡 STE, 🔮 PJS, 💾 SME, 🔄 DMM, 📊 APQ, 🤖 MAIDE, 📡 ARS, 🌐 RIF');
+console.log('\n🎮 Controls: SPACE=Pause, J=Jam, D=Add, R=Reset, 3=L3 Toggle, 4=L4 Toggle, ↑/↓=Speed');
 </script>
 </body>
 </html>

@@ -245,7 +245,7 @@ class RAVENNETSimulation:
             f"Quality={summary.get('signal_quality', 0):.2f}"
         )
         
-    def run(self, steps: int = None):
+    def run(self, steps: int = None): # type: ignore
         """
         Run the simulation
         """
